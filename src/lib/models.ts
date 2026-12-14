@@ -1,0 +1,178 @@
+import mongoose, { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+
+const { ObjectId, Mixed } = Schema.Types;
+
+const userSchema = new Schema(
+  {
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    passwordHash: { type: String, required: true },
+    name: { type: String, required: true },
+    locale: { type: String, default: "en" },
+    tokenVersion: { type: Number, default: 0 },
+    googleId: String,
+  },
+  { timestamps: true },
+);
+
+const academySchema = new Schema(
+  {
+    name: { type: String, required: true },
+    slug: { type: String, required: true, unique: true },
+    createdBy: { type: ObjectId, ref: "User" },
+    pendingCoachEmails: { type: [String], default: [] },
+  },
+  { timestamps: true },
+);
+
+const membershipSchema = new Schema({
+  userId: { type: ObjectId, ref: "User", required: true, unique: true },
+  academyId: { type: ObjectId, ref: "Academy", required: true },
+  role: { type: String, enum: ["admin", "coach"], required: true },
+});
+
+const teamSchema = new Schema(
+  {
+    academyId: { type: ObjectId, ref: "Academy", required: true },
+    name: { type: String, required: true },
+    sport: { type: String, default: "Football" },
+    season: { type: String, default: "" },
+    color: { type: String, default: "#3b5bdb" },
+    coachIds: { type: [ObjectId], default: [] },
+    shareToken: String,
+  },
+  { timestamps: true },
+);
+
+const playerSchema = new Schema({
+  academyId: { type: ObjectId, ref: "Academy", required: true },
+  teamIds: { type: [ObjectId], default: [] },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  birthDate: { type: Date, required: true },
+  email: { type: String, lowercase: true, trim: true },
+  parentEmails: { type: [String], default: [] },
+  userId: { type: ObjectId, ref: "User" },
+  parentUserIds: { type: [ObjectId], default: [] },
+});
+
+const blockSchema = new Schema(
+  {
+    phase: { type: String, enum: ["warmup", "main", "cooldown"], default: "main" },
+    drillId: { type: ObjectId, ref: "Drill" },
+    title: { type: String, default: "" },
+    durationMin: { type: Number, default: 10 },
+    notes: { type: String, default: "" },
+  },
+  { _id: false },
+);
+
+const practiceSchema = new Schema({
+  teamId: { type: ObjectId, ref: "Team", required: true, index: true },
+  date: { type: Date, required: true },
+  startTime: { type: String, default: "17:00" },
+  endTime: { type: String, default: "18:30" },
+  location: { type: String, default: "" },
+  goals: { type: [String], default: [] },
+  blocks: { type: [blockSchema], default: [] },
+  attendance: {
+    type: [new Schema({ playerId: ObjectId, status: String }, { _id: false })],
+    default: [],
+  },
+});
+
+const drillSchema = new Schema(
+  {
+    academyId: { type: ObjectId, ref: "Academy", required: true },
+    createdBy: { type: ObjectId, ref: "User" },
+    title: { type: String, required: true },
+    description: { type: String, default: "" },
+    tags: { type: [String], default: [] },
+    diagram: {
+      background: { type: String, default: "full" },
+      elements: { type: [Mixed], default: [] },
+    },
+  },
+  { timestamps: true },
+);
+
+const weeklyPlanSchema = new Schema({
+  teamId: { type: ObjectId, ref: "Team", required: true },
+  weekStart: { type: String, required: true }, // YYYY-MM-DD (Monday)
+  days: {
+    type: [new Schema({ day: Number, focus: String, notes: String }, { _id: false })],
+    default: [],
+  },
+  publishedAt: Date,
+});
+weeklyPlanSchema.index({ teamId: 1, weekStart: 1 }, { unique: true });
+
+const monthlyPlanSchema = new Schema({
+  teamId: { type: ObjectId, ref: "Team", required: true },
+  month: { type: String, required: true }, // YYYY-MM
+  focus: { type: String, default: "" },
+  goals: { type: [String], default: [] },
+  notes: { type: String, default: "" },
+  publishedAt: Date,
+});
+monthlyPlanSchema.index({ teamId: 1, month: 1 }, { unique: true });
+
+const yearlyProgramSchema = new Schema({
+  teamId: { type: ObjectId, ref: "Team", required: true },
+  season: { type: String, required: true },
+  months: {
+    type: [
+      new Schema(
+        { month: Number, theme: String, goals: [String], keySkills: [String] },
+        { _id: false },
+      ),
+    ],
+    default: [],
+  },
+});
+yearlyProgramSchema.index({ teamId: 1, season: 1 }, { unique: true });
+
+const fixtureSchema = new Schema({
+  groupIndex: Number,
+  round: Number,
+  homeTeamId: ObjectId,
+  awayTeamId: ObjectId,
+  homeScore: Number,
+  awayScore: Number,
+});
+
+const tournamentSchema = new Schema(
+  {
+    organizerAcademyId: { type: ObjectId, ref: "Academy", required: true },
+    createdBy: { type: ObjectId, ref: "User" },
+    name: { type: String, required: true },
+    sport: { type: String, default: "Football" },
+    startDate: Date,
+    teamIds: { type: [ObjectId], default: [] },
+    groupCount: { type: Number, default: 2 },
+    groups: {
+      type: [new Schema({ name: String, teamIds: [ObjectId] }, { _id: false })],
+      default: [],
+    },
+    fixtures: { type: [fixtureSchema], default: [] },
+    status: { type: String, enum: ["draft", "drawn", "finished"], default: "draft" },
+  },
+  { timestamps: true },
+);
+
+function getModel<T extends Schema>(name: string, schema: T) {
+  return (models[name] as Model<InferSchemaType<T>>) || model(name, schema);
+}
+
+export const User = getModel("User", userSchema);
+export const Academy = getModel("Academy", academySchema);
+export const Membership = getModel("Membership", membershipSchema);
+export const Team = getModel("Team", teamSchema);
+export const Player = getModel("Player", playerSchema);
+export const Practice = getModel("Practice", practiceSchema);
+export const Drill = getModel("Drill", drillSchema);
+export const WeeklyPlan = getModel("WeeklyPlan", weeklyPlanSchema);
+export const MonthlyPlan = getModel("MonthlyPlan", monthlyPlanSchema);
+export const YearlyProgram = getModel("YearlyProgram", yearlyProgramSchema);
+export const Tournament = getModel("Tournament", tournamentSchema);
+
+export const Types = mongoose.Types;
