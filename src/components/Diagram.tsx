@@ -107,9 +107,17 @@ export function Defs() {
 }
 
 /** Read-only diagram, safe to render on the server. */
-export function DiagramView({ diagram, className }: { diagram: Diagram; className?: string }) {
+/** Plain-language summary of a diagram for screen readers. */
+export function describe(d: Diagram) {
+  const n = (t: string) => d.elements.filter((e) => e.type === t).length;
+  const parts = [[n("player"), "players"], [n("cone"), "cones"], [n("ball"), "balls"], [n("goal"), "goals"], [n("arrow"), "arrows"]]
+    .filter(([c]) => c).map(([c, w]) => `${c} ${w}`);
+  return `${d.background === "blank" ? "Blank field" : d.background === "court" ? "Court" : d.background === "half" ? "Half pitch" : "Full pitch"}${parts.length ? " with " + parts.join(", ") : ", empty"}`;
+}
+
+export function DiagramView({ diagram, className, label }: { diagram: Diagram; className?: string; label?: string }) {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={className ?? "diagram"} role="img" aria-label="Drill diagram">
+    <svg viewBox={`0 0 ${W} ${H}`} className={className ?? "diagram"} role="img" aria-label={`${label ?? "Drill diagram"}: ${describe(diagram)}`}>
       <Defs />
       <Field bg={diagram.background} />
       {diagram.elements.map((el) => <Element key={el.id} el={el} />)}

@@ -79,8 +79,10 @@ export async function saveResults(id: string, form: FormData) {
     const fid = String(f._id);
     const h = str(form, `h_${fid}`);
     const a = str(form, `a_${fid}`);
-    f.homeScore = h === "" ? undefined : Number(h);
-    f.awayScore = a === "" ? undefined : Number(a);
+    // A result needs both scores; a one-sided entry counts as not played.
+    const played = h !== "" && a !== "";
+    f.homeScore = played ? Math.max(0, Number(h)) : undefined;
+    f.awayScore = played ? Math.max(0, Number(a)) : undefined;
   });
   await t.save();
   revalidatePath(`/tournaments/${id}`);

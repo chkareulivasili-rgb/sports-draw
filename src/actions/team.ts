@@ -59,14 +59,31 @@ export async function removePlayer(teamId: string, playerId: string) {
 
 export async function createPractice(teamId: string, form: FormData) {
   const { team } = await requireTeamEdit(teamId);
-  const p = await Practice.create({
-    teamId: team._id,
-    date: parseYmd(str(form, "date")),
-    startTime: str(form, "startTime") || "17:00",
-    endTime: str(form, "endTime") || "18:30",
-    location: str(form, "location"),
+  const first = parseYmd(str(form, "date"));
+  const weeks = Math.min(Math.max(1, Number(str(form, "repeat")) || 1), 26);
+  const docs = await Practice.insertMany(
+    Array.from({ length: weeks }, (_, i) => ({
+      teamId: team._id,
+      date: new Date(first.getFullYear(), first.getMonth(), first.getDate() + i * 7),
+      startTime: str(form, "startTime") || "17:00",
+      endTime: str(form, "endTime") || "18:30",
+      location: str(form, "location"),
+    })),
+  );
+  redirect(`/teams/${teamId}/practices/${docs[0]._id}`);
+}
+
+/** Copies a practice (goals, drills, place, time) to the same weekday next week. */
+export async function duplicatePractice(teamId: string, practiceId: string) {
+  await requireTeamEdit(teamId);
+  const p = await Practice.findOne({ _id: practiceId, teamId }).lean();
+  if (!p) throw new Error("Practice not found");
+  const d = new Date(p.date);
+  const copy = await Practice.create({
+    teamId, date: new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7),
+    startTime: p.startTime, endTime: p.endTime, location: p.location, goals: p.goals, blocks: p.blocks,
   });
-  redirect(`/teams/${teamId}/practices/${p._id}`);
+  redirect(`/teams/${teamId}/practices/${copy._id}`);
 }
 
 type PracticeInput = {
@@ -165,8 +182,16 @@ export async function assignCoach(teamId: string, form: FormData) {
   const user = await requireStaff();
   if (user.role !== "admin") throw new Error("Only academy admins can assign coaches");
   const coachId = str(form, "coachId");
+  if (!coachId) return;
   const m = await Membership.findOne({ userId: coachId, academyId: user.academyId }).lean();
   if (!m) return;
   await Team.updateOne({ _id: teamId, academyId: user.academyId }, { $addToSet: { coachIds: coachId } });
+  revalidatePath("/academy");
+}
+
+export async function unassignCoach(teamId: string, coachId: string) {
+  const user = await requireStaff();
+  if (user.role !== "admin") throw new Error("Only academy admins can change coaches");
+  await Team.updateOne({ _id: teamId, academyId: user.academyId }, { $pull: { coachIds: coachId } });
   revalidatePath("/academy");
 }

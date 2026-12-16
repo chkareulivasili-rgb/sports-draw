@@ -46,3 +46,25 @@ export function monthLabel(month: string) {
   const [y, m] = month.split("-").map(Number);
   return `${MONTH_NAMES[m - 1]} ${y}`;
 }
+
+export function weekdayShort(d: Date | string) {
+  return new Date(d).toLocaleDateString("en-GB", { weekday: "short" });
+}
+
+/** "Today", "Tomorrow", "Yesterday", else "Wed 16 Dec". */
+export function relDay(d: Date | string) {
+  const day = new Date(d);
+  const today = new Date();
+  const diff = Math.round((new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime() -
+    new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) / 86400000);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  if (diff === -1) return "Yesterday";
+  return day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+
+/** Minutes between two "HH:MM" strings. */
+export function slotMinutes(start: string, end: string) {
+  const m = (s: string) => { const [h, mm] = s.split(":").map(Number); return h * 60 + (mm || 0); };
+  return Math.max(0, m(end) - m(start));
+}

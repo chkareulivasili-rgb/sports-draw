@@ -24,7 +24,6 @@ export default async function DrillPage({ params }: { params: Promise<{ id: stri
         <div>
           <div className="crumbs">{canEdit ? <Link href="/drills">Drill library</Link> : "Drill"} / {drill.title}</div>
           <h1>{canEdit ? "Drawing board" : drill.title}</h1>
-          {canEdit && <div className="muted small">Pick a tool, then click or drag on the field. Use Move to drag items.</div>}
         </div>
       </div>
       <DrillEditor

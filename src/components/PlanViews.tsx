@@ -1,10 +1,18 @@
 import Link from "next/link";
-import { addDays, DAY_NAMES, MONTH_NAMES, mondayOf, parseYmd, ymd } from "@/lib/dates";
+import { addDays, DAY_NAMES, MONTH_NAMES, mondayOf, parseYmd, relDay, ymd } from "@/lib/dates";
+import Icon from "./Icon";
 
 type PracticeLite = { _id: unknown; date: Date; startTime: string; endTime: string; location: string; blocks: { title: string }[] };
 type Day = { day?: number | null; focus?: string | null; notes?: string | null };
 
-const MONTH_COLORS = ["#4263eb", "#4c6ef5", "#2f9e44", "#37b24d", "#f59f00", "#f76707", "#e8590c", "#d6336c", "#ae3ec9", "#7048e8", "#1098ad", "#1c7ed6"];
+/** A practice chip: links to the practice for signed-in views, plain text on public share pages. */
+function PracticeChip({ p, teamId, link, className, children }: {
+  p: PracticeLite; teamId: string; link: boolean; className: string; children: React.ReactNode;
+}) {
+  return link
+    ? <Link href={`/teams/${teamId}/practices/${p._id}`} className={className}>{children}</Link>
+    : <div className={className}>{children}</div>;
+}
 
 export function WeekGrid({
   weekStart, days, practices, teamId, edit, link = true,
@@ -19,27 +27,35 @@ export function WeekGrid({
         const date = addDays(start, i);
         const d = days.find((x) => x.day === i);
         const dayPractices = practices.filter((p) => ymd(new Date(p.date)) === ymd(date));
+        const empty = !edit && !d?.focus && !d?.notes && dayPractices.length === 0;
         return (
-          <div key={i} className={`day ${ymd(date) === today ? "today" : ""}`}>
-            <div className="day-head"><b>{name}</b><span>{date.getDate()} {MONTH_NAMES[date.getMonth()].slice(0, 3)}</span></div>
+          <div key={i} className={`day ${ymd(date) === today ? "today" : ""} ${empty ? "rest" : ""}`}>
+            <div className="day-head">
+              <b>{name}</b><span className="num">{date.getDate()} {MONTH_NAMES[date.getMonth()].slice(0, 3)}</span>
+              {ymd(date) === today && <span className="today-tag">Today</span>}
+            </div>
             <div className="day-body">
               {edit ? (
                 <>
-                  <input name={`focus${i}`} defaultValue={d?.focus ?? ""} placeholder="Focus" aria-label={`${name} focus`} />
-                  <textarea name={`notes${i}`} defaultValue={d?.notes ?? ""} placeholder="Notes" aria-label={`${name} notes`} />
+                  <label className="sr-only" htmlFor={`focus${i}`}>{name} focus</label>
+                  <input id={`focus${i}`} name={`focus${i}`} defaultValue={d?.focus ?? ""} placeholder="Focus of the day" />
+                  <label className="sr-only" htmlFor={`notes${i}`}>{name} notes</label>
+                  <textarea id={`notes${i}`} name={`notes${i}`} defaultValue={d?.notes ?? ""} placeholder="Notes for players and parents" />
                 </>
               ) : (
                 <>
-                  {d?.focus && <div className="s-focus"><b>{d.focus}</b></div>}
-                  {d?.notes && <div className="s-loc">{d.notes}</div>}
+                  {d?.focus && <div className="s-focus">{d.focus}</div>}
+                  {d?.notes && <div className="s-note">{d.notes}</div>}
+                  {empty && <div className="s-note">Rest day</div>}
                 </>
               )}
               {dayPractices.map((p) => (
-                <Link key={String(p._id)} href={link ? `/teams/${teamId}/practices/${p._id}` : "#"} className="session" style={{ ["--c" as string]: "var(--accent)" }}>
-                  <div className="s-type">Practice</div>
-                  <div className="s-time">{p.startTime}–{p.endTime}</div>
-                  <div className="s-loc">{p.location}</div>
-                </Link>
+                <PracticeChip key={String(p._id)} p={p} teamId={teamId} link={link} className="session">
+                  <span className="s-type"><Icon name="whistle" size={14} /> Practice</span>
+                  <span className="s-time num">{p.startTime}–{p.endTime}</span>
+                  {p.location && <span className="s-note">{p.location}</span>}
+                  {link && <span className="s-open">Open plan <Icon name="right" size={12} /></span>}
+                </PracticeChip>
               ))}
             </div>
           </div>
@@ -51,29 +67,44 @@ export function WeekGrid({
 
 export function MonthCalendar({ month, practices, teamId, link = true }: { month: string; practices: PracticeLite[]; teamId: string; link?: boolean }) {
   const [y, m] = month.split("-").map(Number);
-  const first = new Date(y, m - 1, 1);
-  const start = mondayOf(first);
+  const start = mondayOf(new Date(y, m - 1, 1));
   const today = ymd(new Date());
   const cells = Array.from({ length: 42 }, (_, i) => addDays(start, i));
   const weeks = cells[35].getMonth() === m - 1 ? 6 : 5;
+  const sorted = [...practices].sort((a, b) => +new Date(a.date) - +new Date(b.date));
   return (
-    <div className="cal">
-      {DAY_NAMES.map((d) => <div key={d} className="cal-h">{d}</div>)}
-      {cells.slice(0, weeks * 7).map((date) => {
-        const key = ymd(date);
-        const dp = practices.filter((p) => ymd(new Date(p.date)) === key);
-        return (
-          <div key={key} className={`cal-day ${date.getMonth() !== m - 1 ? "other" : ""} ${key === today ? "today" : ""}`}>
-            <span className="cal-num">{date.getDate()}</span>
-            {dp.map((p) => (
-              <Link key={String(p._id)} href={link ? `/teams/${teamId}/practices/${p._id}` : "#"} className="cal-sess" style={{ ["--c" as string]: "var(--accent)" }}>
-                {p.startTime} Practice
-              </Link>
-            ))}
-          </div>
-        );
-      })}
-    </div>
+    <>
+      <div className="cal" aria-label="Month calendar">
+        {DAY_NAMES.map((d) => <div key={d} className="cal-h">{d}</div>)}
+        {cells.slice(0, weeks * 7).map((date) => {
+          const key = ymd(date);
+          const dp = practices.filter((p) => ymd(new Date(p.date)) === key);
+          return (
+            <div key={key} className={`cal-day ${date.getMonth() !== m - 1 ? "other" : ""} ${key === today ? "today" : ""}`}>
+              <span className="cal-num num">{date.getDate()}</span>
+              {dp.map((p) => (
+                <PracticeChip key={String(p._id)} p={p} teamId={teamId} link={link} className="cal-sess">
+                  <span className="num">{p.startTime}</span> Practice
+                </PracticeChip>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      {/* Phones get a list instead of a 7-column grid. */}
+      <ul className="cal-agenda">
+        {sorted.length === 0 && <li className="muted">No practices this month.</li>}
+        {sorted.map((p) => (
+          <li key={String(p._id)}>
+            <PracticeChip p={p} teamId={teamId} link={link} className="agenda-row">
+              <b>{relDay(p.date)}</b>
+              <span className="num">{p.startTime}–{p.endTime}</span>
+              <span className="muted">{p.location}</span>
+            </PracticeChip>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -84,19 +115,20 @@ export function YearView({ months, edit }: { months: Month[]; edit: boolean }) {
   const current = new Date().getMonth() + 1;
   return (
     <>
-      <div className="timeline">
+      <nav className="timeline" aria-label="Jump to month">
         {MONTH_NAMES.map((name, i) => (
-          <div key={name} style={{ ["--c" as string]: MONTH_COLORS[i], outline: i + 1 === current ? "3px solid var(--ink)" : undefined }} title={byMonth.get(i + 1)?.theme ?? ""}>
+          <a key={name} href={`#month-${i + 1}`} className={i + 1 === current ? "now" : ""} title={byMonth.get(i + 1)?.theme ?? ""}>
             {name.slice(0, 3)}
-          </div>
+          </a>
         ))}
-      </div>
+      </nav>
       <div className="months">
         {MONTH_NAMES.map((name, i) => {
           const m = byMonth.get(i + 1);
+          const now = i + 1 === current;
           return (
-            <div key={name} className="month-card" style={{ ["--c" as string]: MONTH_COLORS[i] }}>
-              <div className="mc-head"><strong>{name}</strong>{i + 1 === current && <span className="pill">Now</span>}</div>
+            <div key={name} id={`month-${i + 1}`} className={`month-card ${now ? "now" : ""}`}>
+              <div className="mc-head"><strong>{name}</strong>{now && <span className="pill">This month</span>}</div>
               {edit ? (
                 <>
                   <label className="fld"><span>Theme</span><input name={`theme${i}`} defaultValue={m?.theme ?? ""} /></label>

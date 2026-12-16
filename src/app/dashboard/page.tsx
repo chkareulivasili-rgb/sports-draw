@@ -1,19 +1,27 @@
 import Link from "next/link";
 import { createTeam } from "@/actions/team";
+import { SubmitButton } from "@/components/forms";
+import Icon from "@/components/Icon";
 import { ageOn, sideFor, teamTheme } from "@/lib/age";
 import { requireUser } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
-import { fmtDate } from "@/lib/dates";
+import { relDay } from "@/lib/dates";
 import { Academy, Player, Practice, Team } from "@/lib/models";
 
 const THEME_LABEL = { kids: "Kids", adults: "Adults", neutral: "Mixed ages" } as const;
+const startOfToday = () => new Date(new Date().setHours(0, 0, 0, 0));
+
+/** "U10 Lions" → "U10", "Senior Squad" → "SS". */
+function badge(name: string) {
+  return name.match(/\bU\d{1,2}\b/i)?.[0].toUpperCase() ?? name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+}
 
 async function teamSummaries(teamFilter: object) {
   const teams = await Team.find(teamFilter).sort({ name: 1 }).lean();
   const ids = teams.map((t) => t._id);
   const [players, next] = await Promise.all([
     Player.find({ teamIds: { $in: ids } }, { teamIds: 1, birthDate: 1 }).lean(),
-    Practice.find({ teamId: { $in: ids }, date: { $gte: new Date(new Date().setHours(0, 0, 0, 0)) } }).sort({ date: 1 }).lean(),
+    Practice.find({ teamId: { $in: ids }, date: { $gte: startOfToday() } }).sort({ date: 1 }).lean(),
   ]);
   return teams.map((t) => {
     const tp = players.filter((p) => p.teamIds.some((x) => String(x) === String(t._id)));
@@ -33,15 +41,18 @@ async function teamSummaries(teamFilter: object) {
 function TeamCard({ t }: { t: Awaited<ReturnType<typeof teamSummaries>>[number] }) {
   return (
     <Link href={`/teams/${t.id}`} className="team-card" style={{ ["--team" as string]: t.color }}>
-      <div className="team-badge">{t.name.slice(0, 2).toUpperCase()}</div>
+      <div className="team-badge" aria-hidden="true">{badge(t.name)}</div>
       <div>
-        <h3>{t.name}</h3>
-        <div className="muted small">{t.sport}</div>
+        <h3 className="card-title">{t.name}</h3>
+        <div className="muted small">{t.sport} · {t.count} players</div>
       </div>
       <div className="team-stats">
         <span className={`tag ${t.theme}`}>{THEME_LABEL[t.theme]}</span>
-        <span className="chip">👥 {t.count} players</span>
-        {t.next && <span className="chip">📅 {fmtDate(t.next.date)} {t.next.startTime}</span>}
+        {t.next ? (
+          <span className="next-up"><Icon name="clock" size={14} /> {relDay(t.next.date)}, {t.next.startTime}</span>
+        ) : (
+          <span className="muted small">No practice scheduled</span>
+        )}
       </div>
     </Link>
   );
@@ -64,87 +75,92 @@ export default async function Dashboard() {
             <h1>{user.role === "admin" ? "All teams" : "My teams"}</h1>
           </div>
         </div>
-        <div className="teams">
-          {mine.map((t) => <TeamCard key={t.id} t={t} />)}
-        </div>
+        <h2 className="sr-only">Teams</h2>
+        <div className="teams">{mine.map((t) => <TeamCard key={t.id} t={t} />)}</div>
         {others.length > 0 && (
-          <>
-            <h2 style={{ marginTop: "1.6rem" }}>Other teams in the academy</h2>
+          <section className="section">
+            <h2>Other teams in the academy</h2>
             <div className="teams">{others.map((t) => <TeamCard key={t.id} t={t} />)}</div>
-          </>
+          </section>
         )}
-        <details className="card" style={{ marginTop: "1.6rem" }}>
-          <summary><b>+ Create a team</b></summary>
-          <form action={createTeam} className="grid4" style={{ marginTop: ".8rem" }}>
+        <details className="card section create">
+          <summary><Icon name="plus" size={16} /> Create a team</summary>
+          <form action={createTeam} className="grid4">
             <label className="fld"><span>Team name</span><input name="name" required placeholder="U12 Tigers" /></label>
             <label className="fld"><span>Sport</span><input name="sport" placeholder="Football" /></label>
             <label className="fld"><span>Season</span><input name="season" placeholder="2026/27" /></label>
-            <label className="fld"><span>Color</span><input name="color" type="color" defaultValue="#3b5bdb" /></label>
-            <div><button type="submit">Create team</button></div>
+            <label className="fld"><span>Team color</span><input name="color" type="color" defaultValue="#2b7a4b" /></label>
+            <div className="end"><SubmitButton pending="Creating…">Create team</SubmitButton></div>
           </form>
         </details>
       </>
     );
   }
 
-  // Parent / player view
+  // Parent / player: one card per child (or yourself) with their own upcoming practices.
   const players = await Player.find({ $or: [{ userId: user.id }, { parentUserIds: user.id }] }).lean();
   const teamIds = players.flatMap((p) => p.teamIds);
   const [teams, upcoming] = await Promise.all([
     Team.find({ _id: { $in: teamIds } }).lean(),
-    Practice.find({ teamId: { $in: teamIds }, date: { $gte: new Date(new Date().setHours(0, 0, 0, 0)) } }).sort({ date: 1 }).limit(12).lean(),
+    Practice.find({ teamId: { $in: teamIds }, date: { $gte: startOfToday() } }).sort({ date: 1 }).limit(60).lean(),
   ]);
-  const teamName = new Map(teams.map((t) => [String(t._id), t]));
+  const teamById = new Map(teams.map((t) => [String(t._id), t]));
 
   return (
     <>
-      <div className="page-head"><div><h1>Hi, {user.name.split(" ")[0]} 👋</h1></div></div>
+      <div className="page-head"><div><h1>Hi, {user.name.split(" ")[0]}</h1><div className="muted">Upcoming practices for {players.length === 1 ? "your team" : "each of your players"}.</div></div></div>
       {players.length === 0 ? (
         <div className="card empty">
-          <div className="big">🕐</div>
           <p>No teams yet. Ask your coach to add <b>{user.email}</b> to your or your child's player profile.</p>
           <p className="small">Are you a coach? <Link href="/onboarding">Create an academy</Link>.</p>
         </div>
       ) : (
-        <>
-          <div className="teams">
-            {players.map((p) => {
-              const side = sideFor(p.birthDate);
-              const isMe = String(p.userId) === user.id;
-              return (
-                <div key={String(p._id)} className={`card theme-${side} person-card`}>
-                  <div className="row">
-                    <span className="emoji-lg">{side === "kids" ? "🧒" : "🏃"}</span>
-                    <div>
-                      <h3>{p.firstName} {p.lastName} {isMe && <span className="muted small">(you)</span>}</h3>
-                      <div className="muted small">Age {ageOn(p.birthDate)} · <span className={`tag ${side}`}>{side === "kids" ? "Kids" : "Adults"}</span></div>
-                    </div>
+        <div className="children">
+          {players.map((p) => {
+            const side = sideFor(p.birthDate);
+            const isMe = String(p.userId) === user.id;
+            const mine = upcoming.filter((pr) => p.teamIds.some((t) => String(t) === String(pr.teamId))).slice(0, 4);
+            const [next, ...later] = mine;
+            const team = (id: unknown) => teamById.get(String(id));
+            return (
+              <section key={String(p._id)} className={`card child-card theme-${side}`}>
+                <div className="child-head">
+                  <span className="avatar" style={{ background: team(p.teamIds[0])?.color }} aria-hidden="true">
+                    {p.firstName[0]}{p.lastName[0]}
+                  </span>
+                  <div className="grow">
+                    <h2 className="card-title">{p.firstName} {p.lastName}{isMe && <span className="muted small"> (you)</span>}</h2>
+                    <div className="muted small">Age {ageOn(p.birthDate)} · <span className={`tag ${side}`}>{side === "kids" ? "Kids" : "Adults"}</span></div>
                   </div>
-                  <div className="row" style={{ marginTop: ".6rem" }}>
+                  <div className="row">
                     {p.teamIds.map((tid) => (
-                      <Link key={String(tid)} href={`/teams/${tid}`} className="btn secondary sm">{teamName.get(String(tid))?.name}</Link>
+                      <Link key={String(tid)} href={`/teams/${tid}`} className="btn secondary sm">{team(tid)?.name}</Link>
                     ))}
                   </div>
                 </div>
-              );
-            })}
-          </div>
-          <h2 style={{ marginTop: "1.6rem" }}>Upcoming practices</h2>
-          <div className="card">
-            <table className="table">
-              <tbody>
-                {upcoming.map((pr) => (
-                  <tr key={String(pr._id)}>
-                    <td>{fmtDate(pr.date)}</td>
-                    <td>{pr.startTime}–{pr.endTime}</td>
-                    <td><Link href={`/teams/${pr.teamId}/practices/${pr._id}`}>{teamName.get(String(pr.teamId))?.name}</Link></td>
-                    <td className="muted">{pr.location}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
+                {next ? (
+                  <Link href={`/teams/${next.teamId}/practices/${next._id}`} className="next-practice">
+                    <span className="np-when">{relDay(next.date)}</span>
+                    <span className="np-time num">{next.startTime}–{next.endTime}</span>
+                    <span className="np-where"><Icon name="pin" size={14} /> {next.location || "Location to be announced"}</span>
+                    <span className="np-team muted small">{team(next.teamId)?.name}</span>
+                  </Link>
+                ) : <p className="muted">No upcoming practices.</p>}
+                {later.length > 0 && (
+                  <ul className="later">
+                    {later.map((pr) => (
+                      <li key={String(pr._id)}>
+                        <Link href={`/teams/${pr.teamId}/practices/${pr._id}`}>
+                          <b>{relDay(pr.date)}</b> <span className="num">{pr.startTime}</span> <span className="muted">{pr.location}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
       )}
     </>
   );

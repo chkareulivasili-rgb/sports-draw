@@ -281,7 +281,7 @@ export async function seedDemoData() {
       await WeeklyPlan.create({
         teamId: t._id,
         weekStart: ymd(addDays(monday, w * 7)),
-        days: weekFocus[kind].map((focus, day) => ({ day, focus, notes: focus ? "See practice plan" : "" })),
+        days: weekFocus[kind].map((focus, day) => ({ day, focus, notes: focus ? (kind === "kids" ? "Bring water and shin pads" : "Arrive 15 min early to warm up") : "" })),
         publishedAt: new Date(),
       });
     }

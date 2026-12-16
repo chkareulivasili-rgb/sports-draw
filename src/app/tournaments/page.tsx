@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { createTournament } from "@/actions/tournament";
+import { SubmitButton } from "@/components/forms";
+import Icon from "@/components/Icon";
 import { requireUser } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
-import { fmtDate } from "@/lib/dates";
 import { Academy, Team, Tournament } from "@/lib/models";
 import { viewerTeamIds } from "@/lib/access";
 
@@ -25,11 +26,12 @@ export default async function TournamentsPage() {
       <div className="page-head"><div><h1>Tournaments</h1><div className="muted">Group draws, round-robin fixtures and standings.</div></div></div>
       <div className="teams">
         {list.map((t) => (
-          <Link key={String(t._id)} href={`/tournaments/${t._id}`} className="team-card" style={{ ["--team" as string]: t.status === "draft" ? "#adb5bd" : "#f59f00" }}>
-            <div className="team-badge">🏆</div>
+          <Link key={String(t._id)} href={`/tournaments/${t._id}`} className="team-card" style={{ ["--team" as string]: t.status === "draft" ? "#6b7280" : "#b7791f" }}>
+            <div className="team-badge" aria-hidden="true"><Icon name="trophy" size={22} /></div>
             <div>
-              <h3>{t.name}</h3>
-              <div className="muted small">{academies.get(String(t.organizerAcademyId))} · {t.startDate ? fmtDate(t.startDate) : "No date"}</div>
+              <h2 className="card-title">{t.name}</h2>
+              <div className="muted small">{academies.get(String(t.organizerAcademyId))}</div>
+              <div className="muted small num">{t.startDate ? new Date(t.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "No date"}</div>
             </div>
             <div className="team-stats">
               <span className="chip">{t.teamIds.length} teams</span>
@@ -40,13 +42,13 @@ export default async function TournamentsPage() {
       </div>
       {list.length === 0 && <div className="card empty">No tournaments yet.</div>}
       {user.academyId && (
-        <form action={createTournament} className="card grid4" style={{ marginTop: "1.6rem" }}>
-          <h3 className="span-all">New tournament</h3>
+        <form action={createTournament} className="card grid4 section">
+          <h2 className="span-all">New tournament</h2>
           <label className="fld"><span>Name</span><input name="name" required placeholder="Summer Cup" /></label>
           <label className="fld"><span>Sport</span><input name="sport" placeholder="Football" /></label>
           <label className="fld"><span>Start date</span><input name="startDate" type="date" /></label>
           <label className="fld"><span>Groups</span><input name="groupCount" type="number" min={1} defaultValue={2} /></label>
-          <div><button type="submit">Create</button></div>
+          <div className="end"><SubmitButton pending="Creating…">Create tournament</SubmitButton></div>
         </form>
       )}
     </>
