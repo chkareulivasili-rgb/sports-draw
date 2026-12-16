@@ -120,9 +120,16 @@ export async function deletePractice(teamId: string, practiceId: string) {
 
 export async function saveWeeklyPlan(teamId: string, weekStart: string, form: FormData) {
   await requireTeamEdit(teamId);
-  const days = Array.from({ length: 7 }, (_, day) => ({
-    day, focus: str(form, `focus${day}`), notes: str(form, `notes${day}`),
-  }));
+  const KINDS = ["training", "game", "tournament", "recovery", "fitness", "video", "shootaround", "off"];
+  const days = Array.from({ length: 7 }, (_, day) => {
+    const kind = str(form, `kind${day}`), load = Number(str(form, `load${day}`));
+    return {
+      day, focus: str(form, `focus${day}`), notes: str(form, `notes${day}`),
+      kind: KINDS.includes(kind) ? kind : undefined,
+      opponent: str(form, `opp${day}`) || undefined,
+      load: str(form, `load${day}`) !== "" && load >= 0 && load <= 3 ? load : undefined,
+    };
+  });
   await WeeklyPlan.updateOne(
     { teamId, weekStart },
     { $set: { days, publishedAt: new Date() } },

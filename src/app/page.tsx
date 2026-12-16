@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 
 const WEEK = [
   ["Mon", "Ball mastery", true], ["Tue", "", false], ["Wed", "Passing games", true],
-  ["Thu", "", false], ["Fri", "Small-sided games", true], ["Sat", "Match day", false], ["Sun", "", false],
+  ["Thu", "", false], ["Fri", "Small-sided games", true], ["Sat", "Game day", false], ["Sun", "", false],
 ] as const;
 
 export default async function Home() {
@@ -32,7 +32,7 @@ export default async function Home() {
         {WEEK.map(([d, focus, practice]) => (
           <div key={d} className={`mini-day ${practice ? "has" : ""}`}>
             <b>{d}</b>
-            <span>{focus || "Rest"}</span>
+            <span>{focus || "Day off"}</span>
             {practice && <span className="mini-chip">17:00 practice</span>}
           </div>
         ))}

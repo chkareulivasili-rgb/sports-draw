@@ -183,18 +183,18 @@ export async function seedDemoData() {
   ]);
 
   const season = `${today.getFullYear()}/${String((today.getFullYear() + 1) % 100).padStart(2, "0")}`;
-  const mkTeam = (academyId: unknown, name: string, color: string, coachIds: unknown[], share?: string) =>
-    Team.create({ academyId, name, sport: "Football", season, color, coachIds, shareToken: share });
+  const mkTeam = (academyId: unknown, name: string, color: string, coachIds: unknown[], share?: string, sport = "Football") =>
+    Team.create({ academyId, name, sport, season, color, coachIds, shareToken: share });
 
   const u10 = await mkTeam(stars._id, "U10 Lions", "#f2711c", [admin._id], "demo-u10-lions");
-  const u14 = await mkTeam(stars._id, "U14 Eagles", "#e8590c", [coach._id]);
-  const mixed = await mkTeam(stars._id, "U17/U19 Wolves", "#7048e8", [coach._id]);
+  const u14 = await mkTeam(stars._id, "U14 Eagles", "#e8590c", [coach._id], undefined, "Basketball");
+  const mixed = await mkTeam(stars._id, "U17/U19 Wolves", "#7048e8", [coach._id], undefined, "Volleyball");
   const seniors = await mkTeam(stars._id, "Senior Squad", "#2547d0", [admin._id], "demo-seniors");
   const batumiTeams = await Promise.all([
     mkTeam(batumiAc._id, "Batumi U10 Dolphins", "#1098ad", [batumi._id]),
     mkTeam(batumiAc._id, "Batumi U14 Waves", "#0c8599", [batumi._id]),
-    mkTeam(batumiAc._id, "Batumi Seniors", "#0b7285", [batumi._id]),
-    mkTeam(batumiAc._id, "Batumi Veterans", "#495057", [batumi._id]),
+    mkTeam(batumiAc._id, "Batumi Seniors", "#0b7285", [batumi._id], undefined, "Rugby"),
+    mkTeam(batumiAc._id, "Batumi Veterans", "#495057", [batumi._id], undefined, "Tennis"),
   ]);
 
   // Players
@@ -270,18 +270,25 @@ export async function seedDemoData() {
   }
   await Practice.insertMany(practices);
 
-  // Weekly + monthly plans
-  const weekFocus: Record<string, string[]> = {
-    kids: ["Ball mastery", "", "Passing games", "", "Small-sided games", "Match day", ""],
-    adults: ["Recovery + mobility", "", "Possession & pressing", "", "Set pieces + finishing", "Match day", "Rest"],
-  };
-  for (const t of [u10, u14, mixed, seniors]) {
+  // Weekly + monthly plans: each sport gets its own game-week shape. [kind, focus] per day, Mon–Sun.
+  type W = [string, string][];
+  const WEEKS: [unknown, W, string[]][] = [
+    [u10, [["training", "Ball mastery"], ["off", ""], ["training", "Passing games"], ["off", ""], ["training", "Small-sided games"], ["game", "Have fun, play as a team"], ["off", ""]], ["Batumi U10 Dolphins", "Rustavi Kids", "Kutaisi Juniors"]],
+    [u14, [["training", "Ball handling + layups"], ["fitness", "Footwork & core"], ["training", "Pick and roll"], ["video", "Review last game"], ["shootaround", "Free throws"], ["game", "Press break"], ["off", ""]], ["Batumi Waves", "Gori Hoops", "Telavi U14"]],
+    [mixed, [["training", "Serve receive"], ["fitness", "Jump & strength"], ["training", "Setter tempo"], ["off", ""], ["training", "Block timing"], ["tournament", "Regional tournament"], ["tournament", "Regional tournament"]], ["Regional cup", "Regional cup", "League round"]],
+    [seniors, [["recovery", "Recovery + mobility"], ["off", ""], ["training", "Possession & pressing"], ["training", "Transitions"], ["training", "Set pieces + finishing"], ["game", "Win at home"], ["off", ""]], ["Dinamo B", "Batumi Seniors", "Torpedo Reserves"]],
+  ];
+  for (const [t, week, opponents] of WEEKS as [typeof u10, W, string[]][]) {
     const kind = t === seniors || t === mixed ? "adults" : "kids";
     for (const w of [-1, 0, 1]) {
       await WeeklyPlan.create({
         teamId: t._id,
         weekStart: ymd(addDays(monday, w * 7)),
-        days: weekFocus[kind].map((focus, day) => ({ day, focus, notes: focus ? (kind === "kids" ? "Bring water and shin pads" : "Arrive 15 min early to warm up") : "" })),
+        days: week.map(([k, focus], day) => ({
+          day, kind: k, focus,
+          opponent: k === "game" || k === "tournament" ? opponents[w + 1] : undefined,
+          notes: k === "off" ? "" : k === "game" ? "Arrive 45 min before tip-off / kick-off" : kind === "kids" ? "Bring water" : "Arrive 15 min early to warm up",
+        })),
         publishedAt: new Date(),
       });
     }

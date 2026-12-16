@@ -5,7 +5,8 @@ import {
 } from "@/actions/team";
 import { ActionForm, ConfirmButton, SubmitButton } from "@/components/forms";
 import Icon, { type IconName } from "@/components/Icon";
-import { MonthCalendar, WeekGrid, YearView } from "@/components/PlanViews";
+import { gameEvents, MonthCalendar, WeekGrid, YearView } from "@/components/PlanViews";
+import { sportProfile, type SportProfile } from "@/lib/sports";
 import { getTeamAccess } from "@/lib/access";
 import { ageOn, ageWarning, sideFor, teamTheme } from "@/lib/age";
 import {
@@ -66,9 +67,9 @@ export default async function TeamPage({
 
       {tab === "players" && canEdit && <PlayersTab teamId={id} players={players} />}
       {tab === "practices" && <PracticesTab teamId={id} canEdit={canEdit} />}
-      {tab === "weekly" && <WeeklyTab teamId={id} canEdit={canEdit} week={sp.week} audience={audience} />}
-      {tab === "monthly" && <MonthlyTab teamId={id} canEdit={canEdit} month={sp.month} audience={audience} />}
-      {tab === "yearly" && <YearlyTab teamId={id} canEdit={canEdit} year={sp.year} season={team.season} />}
+      {tab === "weekly" && <WeeklyTab teamId={id} canEdit={canEdit} week={sp.week} audience={audience} sport={sportProfile(team.sport)} />}
+      {tab === "monthly" && <MonthlyTab teamId={id} canEdit={canEdit} month={sp.month} audience={audience} sport={sportProfile(team.sport)} />}
+      {tab === "yearly" && <YearlyTab teamId={id} canEdit={canEdit} year={sp.year} season={team.season} sport={sportProfile(team.sport)} />}
       {tab === "share" && canEdit && <ShareTab teamId={id} token={team.shareToken} />}
     </div>
   );
@@ -209,7 +210,7 @@ function Pager({ prev, next, today, label }: { prev: string; next: string; today
   );
 }
 
-async function WeeklyTab({ teamId, canEdit, week, audience }: { teamId: string; canEdit: boolean; week?: string; audience: string }) {
+async function WeeklyTab({ teamId, canEdit, week, audience, sport }: { teamId: string; canEdit: boolean; week?: string; audience: string; sport: SportProfile }) {
   const start = mondayOf(week ? parseYmd(week) : new Date());
   const weekStart = ymd(start);
   const [plan, practices] = await Promise.all([
@@ -217,7 +218,7 @@ async function WeeklyTab({ teamId, canEdit, week, audience }: { teamId: string; 
     Practice.find({ teamId, date: { $gte: start, $lt: addDays(start, 7) } }).lean(),
   ]);
   const nav = (n: number) => `/teams/${teamId}?tab=weekly&week=${ymd(addDays(start, 7 * n))}`;
-  const grid = <WeekGrid weekStart={weekStart} days={plan?.days ?? []} practices={practices} teamId={teamId} edit={canEdit} />;
+  const grid = <WeekGrid weekStart={weekStart} days={plan?.days ?? []} practices={practices} teamId={teamId} edit={canEdit} sport={sport} />;
   return (
     <>
       <Pager prev={nav(-1)} next={nav(1)} today={`/teams/${teamId}?tab=weekly`} label={`Week of ${fmtDate(start)}`} />
@@ -236,19 +237,21 @@ async function WeeklyTab({ teamId, canEdit, week, audience }: { teamId: string; 
   );
 }
 
-async function MonthlyTab({ teamId, canEdit, month, audience }: { teamId: string; canEdit: boolean; month?: string; audience: string }) {
+async function MonthlyTab({ teamId, canEdit, month, audience, sport }: { teamId: string; canEdit: boolean; month?: string; audience: string; sport: SportProfile }) {
   const m = month && /^\d{4}-\d{2}$/.test(month) ? month : ym(new Date());
   const [y, mm] = m.split("-").map(Number);
-  const [plan, practices] = await Promise.all([
+  const [plan, practices, weeks] = await Promise.all([
     MonthlyPlan.findOne({ teamId, month: m }).lean(),
     Practice.find({ teamId, date: { $gte: new Date(y, mm - 1, 1), $lt: new Date(y, mm, 1) } }).lean(),
+    WeeklyPlan.find({ teamId, weekStart: { $gte: ymd(addDays(new Date(y, mm - 1, 1), -6)), $lt: ymd(new Date(y, mm, 1)) } }).lean(),
   ]);
+  const events = gameEvents(weeks.map((w) => ({ weekStart: w.weekStart, days: w.days })));
   const nav = (n: number) => `/teams/${teamId}?tab=monthly&month=${shiftMonth(m, n)}`;
   return (
     <>
-      <Pager prev={nav(-1)} next={nav(1)} today={`/teams/${teamId}?tab=monthly`} label={`${monthLabel(m)} · ${practices.length} practices`} />
+      <Pager prev={nav(-1)} next={nav(1)} today={`/teams/${teamId}?tab=monthly`} label={`${monthLabel(m)} · ${practices.length} sessions · ${events.filter((e) => e.date.startsWith(m)).length} game days`} />
       <div className="month-layout">
-        <MonthCalendar month={m} practices={practices} teamId={teamId} />
+        <MonthCalendar month={m} practices={practices} teamId={teamId} sport={sport} events={events} />
         <div className="side">
           {canEdit ? (
             <ActionForm key={m} action={saveMonthlyPlan.bind(null, teamId, m)} success="Monthly plan published" guard className="card stack">
@@ -277,11 +280,11 @@ async function MonthlyTab({ teamId, canEdit, month, audience }: { teamId: string
   );
 }
 
-async function YearlyTab({ teamId, canEdit, year, season }: { teamId: string; canEdit: boolean; year?: string; season?: string | null }) {
+async function YearlyTab({ teamId, canEdit, year, season, sport }: { teamId: string; canEdit: boolean; year?: string; season?: string | null; sport: SportProfile }) {
   const cal = year && /^\d{4}$/.test(year) ? year : String(new Date().getFullYear());
   const program = await YearlyProgram.findOne({ teamId, season: cal }).lean();
   const nav = (n: number) => `/teams/${teamId}?tab=yearly&year=${Number(cal) + n}`;
-  const view = <YearView months={program?.months.map((m) => ({ month: m.month ?? 0, theme: m.theme, goals: m.goals, keySkills: m.keySkills })) ?? []} edit={canEdit} />;
+  const view = <YearView months={program?.months.map((m) => ({ month: m.month ?? 0, theme: m.theme, goals: m.goals, keySkills: m.keySkills })) ?? []} edit={canEdit} sport={sport} />;
   return (
     <>
       <Pager prev={nav(-1)} next={nav(1)} label={`Development program · January–December ${cal}`} />

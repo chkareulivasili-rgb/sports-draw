@@ -99,7 +99,8 @@ const weeklyPlanSchema = new Schema({
   teamId: { type: ObjectId, ref: "Team", required: true },
   weekStart: { type: String, required: true }, // YYYY-MM-DD (Monday)
   days: {
-    type: [new Schema({ day: Number, focus: String, notes: String }, { _id: false })],
+    // kind: training | game | tournament | recovery | fitness | video | shootaround | off; load 0–3 (unset = suggested)
+    type: [new Schema({ day: Number, focus: String, notes: String, kind: String, opponent: String, load: Number }, { _id: false })],
     default: [],
   },
   publishedAt: Date,
