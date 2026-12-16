@@ -21,7 +21,7 @@ export default async function Home() {
             and tournament draws, for kids' teams and adult squads.
           </p>
           <div className="row">
-            <Link href="/sign-up" className="btn lg">Create your academy</Link>
+            <Link href="/sign-up" className="btn lg">Create your game</Link>
             <Link href="/sign-in" className="btn secondary lg">Sign in</Link>
           </div>
         </div>
