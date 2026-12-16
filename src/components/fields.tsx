@@ -83,7 +83,7 @@ export const FIELDS: Field[] = [
         {vline(201, M - 10, M + 10)}<rect x={25} y={M - 35} width={15} height={70} {...L} /></>)}
     </>) },
   { id: "tennis", sport: "Tennis", label: "Court", draw: () => (
-    <>{fill("#4f8a5b")}<rect x={120} y={145} width={760} height={350} fill="#3f6fb5" />
+    <>{fill("#2a4f86")}<rect x={120} y={145} width={760} height={350} fill="#3f6fb5" />
       <rect x={120} y={145} width={760} height={350} {...L} />
       <line x1={120} y1={189} x2={880} y2={189} {...L} /><line x1={120} y1={451} x2={880} y2={451} {...L} />
       {vline(295, 189, 451)}{vline(705, 189, 451)}
