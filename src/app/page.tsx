@@ -82,7 +82,7 @@ export default async function Home() {
 
       <section className="features">
         <div><Icon name="calendar" size={22} /><h3>Weekly to yearly</h3><p>A weekly plan, a monthly focus and a 12-month development program per team.</p></div>
-        <div><Icon name="pencil" size={22} /><h3>Drill board</h3><p>Draw on a pitch or court, save to the shared library, reuse in any practice.</p></div>
+        <div><Icon name="pencil" size={22} /><h3>Drill board</h3><p>Fields and courts for 20+ ball sports. Draw, save to the shared library, reuse in any practice.</p></div>
         <div><Icon name="trophy" size={22} /><h3>Tournament draws</h3><p>Seeded group draws, round-robin fixtures and live standings across academies.</p></div>
         <div><Icon name="link" size={22} /><h3>Share links</h3><p>Send parents a read-only schedule link. No account, no player data.</p></div>
       </section>

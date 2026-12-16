@@ -1,49 +1,11 @@
 import type { Background, Diagram, El } from "./diagram-types";
 import { H, W } from "./diagram-types";
+import { fieldFor, fieldName } from "./fields";
 
 export const TEAM_COLORS = { A: "#e03131", B: "#1c7ed6" } as const;
 
 function Field({ bg }: { bg: Background }) {
-  const line = { stroke: "rgba(255,255,255,.85)", strokeWidth: 3, fill: "none" };
-  if (bg === "blank") return <rect width={W} height={H} fill="#3f8f4a" />;
-  if (bg === "court")
-    return (
-      <g>
-        <rect width={W} height={H} fill="#c98b52" />
-        <rect x={40} y={40} width={W - 80} height={H - 80} {...line} />
-        <line x1={W / 2} y1={40} x2={W / 2} y2={H - 40} {...line} />
-        <circle cx={W / 2} cy={H / 2} r={70} {...line} />
-        <path d={`M40 ${H / 2 - 150} A150 150 0 0 1 40 ${H / 2 + 150}`} {...line} transform={`translate(0,0)`} />
-        <path d={`M${W - 40} ${H / 2 - 150} A150 150 0 0 0 ${W - 40} ${H / 2 + 150}`} {...line} />
-      </g>
-    );
-  const stripes = Array.from({ length: 10 }, (_, i) => (
-    <rect key={i} x={i * 100} width={100} height={H} fill={i % 2 ? "#3f8f4a" : "#46994f"} />
-  ));
-  if (bg === "half")
-    return (
-      <g>
-        {stripes}
-        <rect x={40} y={20} width={W - 80} height={H - 20} {...line} />
-        <rect x={W / 2 - 220} y={20} width={440} height={170} {...line} />
-        <rect x={W / 2 - 100} y={20} width={200} height={60} {...line} />
-        <circle cx={W / 2} cy={140} r={4} fill="#fff" />
-        <path d={`M${W / 2 - 90} 190 A110 110 0 0 0 ${W / 2 + 90} 190`} {...line} />
-        <path d={`M${W / 2 - 110} ${H} A110 110 0 0 1 ${W / 2 + 110} ${H}`} {...line} />
-      </g>
-    );
-  return (
-    <g>
-      {stripes}
-      <rect x={30} y={30} width={W - 60} height={H - 60} {...line} />
-      <line x1={W / 2} y1={30} x2={W / 2} y2={H - 30} {...line} />
-      <circle cx={W / 2} cy={H / 2} r={80} {...line} />
-      <rect x={30} y={H / 2 - 150} width={140} height={300} {...line} />
-      <rect x={W - 170} y={H / 2 - 150} width={140} height={300} {...line} />
-      <rect x={30} y={H / 2 - 60} width={50} height={120} {...line} />
-      <rect x={W - 80} y={H / 2 - 60} width={50} height={120} {...line} />
-    </g>
-  );
+  return <g>{fieldFor(bg).draw()}</g>;
 }
 
 function wavy(x: number, y: number, x2: number, y2: number) {
@@ -112,7 +74,7 @@ export function describe(d: Diagram) {
   const n = (t: string) => d.elements.filter((e) => e.type === t).length;
   const parts = [[n("player"), "players"], [n("cone"), "cones"], [n("ball"), "balls"], [n("goal"), "goals"], [n("arrow"), "arrows"]]
     .filter(([c]) => c).map(([c, w]) => `${c} ${w}`);
-  return `${d.background === "blank" ? "Blank field" : d.background === "court" ? "Court" : d.background === "half" ? "Half pitch" : "Full pitch"}${parts.length ? " with " + parts.join(", ") : ", empty"}`;
+  return `${fieldName(d.background)}${parts.length ? " with " + parts.join(", ") : ", empty"}`;
 }
 
 export function DiagramView({ diagram, className, label }: { diagram: Diagram; className?: string; label?: string }) {

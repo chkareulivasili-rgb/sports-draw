@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { deleteDrill, saveDrill } from "@/actions/drill";
 import { Defs, Element, Field, describe } from "./Diagram";
 import type { Background, Diagram, El } from "./diagram-types";
+import { FIELD_GROUPS } from "./fields";
 import { H, W } from "./diagram-types";
 import { toast, useUnsavedGuard } from "./forms";
 import Icon from "./Icon";
@@ -218,12 +219,13 @@ export default function DrillEditor(props: {
               ))}
             </div>
             <div className="board-actions">
-              <label className="sr-only" htmlFor="bg">Field background</label>
+              <label className="sr-only" htmlFor="bg">Field or court</label>
               <select id="bg" value={diagram.background} onChange={(e) => commit({ ...diagram, background: e.target.value as Background })}>
-                <option value="full">Full pitch</option>
-                <option value="half">Half pitch</option>
-                <option value="court">Court</option>
-                <option value="blank">Blank</option>
+                {FIELD_GROUPS.map((g) => (
+                  <optgroup key={g.sport} label={g.sport}>
+                    {g.fields.map((f) => <option key={f.id} value={f.id}>{g.fields.length > 1 || f.id === "blank" ? f.label : `${g.sport} ${f.label.toLowerCase()}`}</option>)}
+                  </optgroup>
+                ))}
               </select>
               <button type="button" className="secondary sm" onClick={undo} disabled={!history.length} title="Undo (Ctrl+Z)">Undo</button>
               <button type="button" className="secondary sm" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Y)">Redo</button>

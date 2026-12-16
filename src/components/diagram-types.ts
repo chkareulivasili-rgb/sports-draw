@@ -1,4 +1,5 @@
-export type Background = "full" | "half" | "court" | "blank";
+/** A field id from FIELDS in fields.tsx (e.g. "full", "tennis"); unknown ids render blank. */
+export type Background = string;
 
 export type El =
   | { id: string; type: "player"; x: number; y: number; team: "A" | "B"; label?: string }
