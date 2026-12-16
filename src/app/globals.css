@@ -425,45 +425,51 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* ---------- home page: dark ink scheme with a ball-yellow accent, distinct from the app ---------- */
-body:has(.landing) { --home-bg: #0c1220; --home-surface: #151d31; --home-line: rgba(255,255,255,.1); --home-muted: #a7b0c4; --home-accent: #ffcf3f; background: var(--home-bg); color: #eef1f7; }
-body:has(.landing) .topbar { background: var(--home-bg); border-bottom-color: var(--home-line); }
+/* ---------- home page: black and white; color comes only from the sport boards ---------- */
+body:has(.landing) { --home-bg: #050505; --home-surface: #121212; --home-line: rgba(255,255,255,.1); --home-muted: #a3a3a3; background: var(--home-bg); color: #f2f2f2; }
+body:has(.landing) .topbar { background: rgba(5,5,5,.85); backdrop-filter: blur(10px); border-bottom-color: var(--home-line); }
 body:has(.landing) .brand { color: #fff; }
-body:has(.landing) .logo { background: var(--home-accent); color: #1a1300; }
-body:has(.landing) .public-nav .btn.ghost { color: #eef1f7; }
+body:has(.landing) .logo { background: #fff; color: #000; }
+body:has(.landing) .public-nav .btn.ghost { color: #f2f2f2; }
 body:has(.landing) .public-nav .btn.ghost:hover { background: rgba(255,255,255,.08); }
-.landing .btn:not(.secondary), body:has(.landing) .public-nav .btn:not(.ghost) { background: var(--home-accent); border-color: var(--home-accent); color: #1a1300; }
-.landing .btn:not(.secondary):hover, body:has(.landing) .public-nav .btn:not(.ghost):hover { background: #ffc014; border-color: #ffc014; }
-.landing .btn.secondary { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+.landing .btn:not(.secondary), body:has(.landing) .public-nav .btn:not(.ghost) { background: #fff; border-color: #fff; color: #000; }
+.landing .btn:not(.secondary):hover, body:has(.landing) .public-nav .btn:not(.ghost):hover { background: #dcdcdc; border-color: #dcdcdc; }
+.landing .btn.secondary { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
 .landing .btn.secondary:hover { background: rgba(255,255,255,.08); border-color: #fff; }
 .landing h1 { color: #fff; }
 .landing .hero-copy p { color: var(--home-muted); }
-.landing .hero-board { border-color: var(--home-line); background: var(--home-surface); box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.04); }
+.landing .hero-board { border-color: var(--home-line); background: var(--home-surface); box-shadow: 0 50px 100px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.03), 0 0 120px -40px rgba(255,255,255,.12); }
 .landing .hero-board figcaption { color: #fff; flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; }
 .landing .hero-board figcaption > div:first-child { display: flex; flex-direction: column; }
 .landing .hero-board figcaption span { color: var(--home-muted); }
 .hb-tabs { display: flex; gap: .25rem; padding: .5rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--home-line); }
 .hb-tabs button { background: transparent; border-color: transparent; color: var(--home-muted); padding: .35rem .75rem; font-size: .88rem; border-radius: 999px; white-space: nowrap; }
-.hb-tabs button:hover { background: rgba(255,255,255,.06); color: #fff; border-color: transparent; }
-.hb-tabs button.on { background: var(--home-accent); color: #1a1300; border-color: var(--home-accent); }
+.hb-tabs button:hover { background: rgba(255,255,255,.07); color: #fff; border-color: transparent; }
+.hb-tabs button.on { background: #fff; color: #000; border-color: #fff; }
 .hb-progress { width: 72px; height: 3px; border-radius: 3px; background: var(--home-line); overflow: hidden; flex: none; }
-.hb-progress span { display: block; height: 100%; width: 100%; background: var(--home-accent); transform-origin: left; transform: scaleX(0); }
-.hb-progress span.run { animation: hb-progress 6.5s linear forwards; }
-@keyframes hb-progress { to { transform: scaleX(1); } }
-.hb-field { animation: hb-fade .45s ease both; }
-.hb-el { animation: hb-pop .5s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 70ms + 150ms); transform-box: fill-box; transform-origin: center; }
-.hb-arrow { animation-name: hb-draw; animation-duration: .7s; animation-delay: calc(var(--i) * 80ms + 200ms); }
+.hb-progress span { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; }
+.hb-field { animation: hb-fade .4s ease both; }
+.hb-pop { animation: hb-pop .45s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i) * 45ms + 120ms); transform-box: fill-box; transform-origin: center; }
 @keyframes hb-fade { from { opacity: 0; } }
-@keyframes hb-pop { from { opacity: 0; transform: scale(.4); } }
-@keyframes hb-draw { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
-@media (prefers-reduced-motion: reduce) { .hb-field, .hb-el, .hb-progress span.run { animation: none; } }
+@keyframes hb-pop { from { opacity: 0; transform: scale(.3); } }
+@media (prefers-reduced-motion: reduce) { .hb-field, .hb-pop { animation: none; } }
 .landing .mini-day { background: var(--home-surface); border-color: var(--home-line); }
 .landing .mini-day b, .landing .mini-day.has span:nth-child(2) { color: #fff; }
 .landing .mini-day span { color: var(--home-muted); }
-.landing .mini-chip { background: rgba(255,207,63,.14); color: var(--home-accent) !important; }
+.landing .mini-chip { background: rgba(255,255,255,.1); color: #fff !important; }
+.landing .side-card { border-color: var(--home-line); }
+.landing .side-card.kids { background: linear-gradient(160deg, #24140a, #121212 70%); }
+.landing .side-card.adults { background: linear-gradient(160deg, #0d1530, #121212 70%); }
+.landing .side-card.kids:hover { border-color: #ff8a4c; }
+.landing .side-card.adults:hover { border-color: #8ea6ff; }
+.landing .side-card h2 { color: #fff; }
+.landing .side-card p { color: var(--home-muted); }
+.landing .side-card.kids .side-age, .landing .side-card.kids .side-go { color: #ff8a4c; }
+.landing .side-card.adults .side-age, .landing .side-card.adults .side-go { color: #8ea6ff; }
 .landing .features { border-top-color: var(--home-line); }
-.landing .features .icon { color: var(--home-accent); }
+.landing .features .icon { color: #fff; }
 .landing .features h3 { color: #fff; }
 .landing .features p { color: var(--home-muted); }
-.landing :focus-visible { outline-color: var(--home-accent); }
-body:has(.landing) ::selection { background: var(--home-accent); color: #1a1300; }
+.landing :focus-visible { outline-color: #fff; }
+body:has(.landing) ::selection { background: #fff; color: #000; }
+body:has(.landing) .demo-badge { background: #1c1c1c; color: #d4d4d4; border-color: rgba(255,255,255,.15); }
