@@ -15,7 +15,7 @@ export default async function Home() {
     <div className="landing">
       <section className="hero">
         <div className="hero-copy">
-          <h1>Plan the practice. Draw the drill. Run the draw.</h1>
+          <h1>Plan the practice. Draw the drill. Play your game.</h1>
           <p>
             Sports Draw keeps an academy's whole season in one place: practices with drawn drills, weekly to yearly plans,
             and tournament draws, for kids' teams and adult squads.
