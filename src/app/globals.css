@@ -424,3 +424,30 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
   textarea, input, select { border: 0; padding: 0; resize: none; background: transparent; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- home page: night-pitch scheme, distinct from the app ---------- */
+body:has(.landing) { background: #0e2418; color: #e9f1eb; }
+body:has(.landing) .topbar { background: #0e2418; border-bottom-color: rgba(255,255,255,.1); }
+body:has(.landing) .brand { color: #fff; }
+body:has(.landing) .logo { background: #c6f36b; color: #0e2418; }
+body:has(.landing) .public-nav .btn.ghost { color: #e9f1eb; }
+body:has(.landing) .public-nav .btn.ghost:hover { background: rgba(255,255,255,.08); }
+.landing .btn:not(.secondary), body:has(.landing) .public-nav .btn:not(.ghost) { background: #c6f36b; border-color: #c6f36b; color: #0e2418; }
+.landing .btn:not(.secondary):hover, body:has(.landing) .public-nav .btn:not(.ghost):hover { background: #b2e04f; border-color: #b2e04f; }
+.landing .btn.secondary { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+.landing .btn.secondary:hover { background: rgba(255,255,255,.08); border-color: #fff; }
+.landing h1 { color: #fff; }
+.landing .hero-copy p { color: #b6c8bb; }
+.landing .hero-board { border-color: rgba(255,255,255,.12); background: #163322; box-shadow: 0 30px 60px -24px rgba(0,0,0,.7); }
+.landing .hero-board figcaption { color: #fff; }
+.landing .hero-board figcaption span { color: #a9bdaf; }
+.landing .mini-day { background: #163322; border-color: rgba(255,255,255,.1); }
+.landing .mini-day b, .landing .mini-day.has span:nth-child(2) { color: #fff; }
+.landing .mini-day span { color: #9db3a4; }
+.landing .mini-chip { background: rgba(198,243,107,.15); color: #c6f36b !important; }
+.landing .features { border-top-color: rgba(255,255,255,.12); }
+.landing .features .icon { color: #c6f36b; }
+.landing .features h3 { color: #fff; }
+.landing .features p { color: #a9bdaf; }
+.landing :focus-visible { outline-color: #c6f36b; }
+body:has(.landing) ::selection { background: #c6f36b; color: #0e2418; }
