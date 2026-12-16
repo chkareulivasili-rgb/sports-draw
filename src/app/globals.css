@@ -448,11 +448,13 @@ body:has(.landing) .public-nav .btn.ghost:hover { background: rgba(255,255,255,.
 .hb-tabs button.on { background: #fff; color: #000; border-color: #fff; }
 .hb-progress { width: 72px; height: 3px; border-radius: 3px; background: var(--home-line); overflow: hidden; flex: none; }
 .hb-progress span { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; }
-.hb-field { animation: hb-fade .4s ease both; }
+.hb-stage { position: relative; line-height: 0; }
+.hb-surface { animation: hb-fade .4s ease both; }
+.hb-play { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hb-pop { animation: hb-pop .45s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i) * 45ms + 120ms); transform-box: fill-box; transform-origin: center; }
 @keyframes hb-fade { from { opacity: 0; } }
 @keyframes hb-pop { from { opacity: 0; transform: scale(.3); } }
-@media (prefers-reduced-motion: reduce) { .hb-field, .hb-pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hb-surface, .hb-pop { animation: none; } }
 .landing .mini-day { background: var(--home-surface); border-color: var(--home-line); }
 .landing .mini-day b, .landing .mini-day.has span:nth-child(2) { color: #fff; }
 .landing .mini-day span { color: var(--home-muted); }
