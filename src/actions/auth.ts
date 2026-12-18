@@ -2,22 +2,12 @@
 import { redirect } from "next/navigation";
 import { endSession, getCurrentUser, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth";
 import { dbConnect, isDemoMode } from "@/lib/db";
-import { Academy, Membership, Player, User } from "@/lib/models";
+import { sendVerifyEmail } from "@/lib/email";
+import { Academy, Membership, User } from "@/lib/models";
 
 export type FormState = { error?: string } | undefined;
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
-
-/** Links player and parent records, and pending coach invites, to a user by email. */
-async function linkByEmail(userId: unknown, email: string) {
-  await Player.updateMany({ email, userId: { $exists: false } }, { $set: { userId } });
-  await Player.updateMany({ parentEmails: email }, { $addToSet: { parentUserIds: userId } });
-  const academy = await Academy.findOne({ pendingCoachEmails: email });
-  if (academy && !(await Membership.exists({ userId }))) {
-    await Membership.create({ userId, academyId: academy._id, role: "coach" });
-    await Academy.updateOne({ _id: academy._id }, { $pull: { pendingCoachEmails: email } });
-  }
-}
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const name = str(form, "name");
@@ -28,9 +18,24 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   await dbConnect();
   if (await User.exists({ email })) return { error: "An account with this email already exists." };
   const user = await User.create({ name, email, passwordHash: await hashPassword(password) });
-  await linkByEmail(user._id, email);
   await startSession(String(user._id), user.tokenVersion);
-  redirect((await Membership.exists({ userId: user._id })) ? "/dashboard" : "/onboarding");
+  // Invites link only after the email is confirmed, so nobody can claim someone else's address.
+  try {
+    await sendVerifyEmail({ id: String(user._id), name, email });
+    await User.updateOne({ _id: user._id }, { $set: { verifySentAt: new Date() } });
+  } catch (e) {
+    console.error("sign-up email failed", e); // the banner offers "Send again"
+  }
+  redirect("/onboarding");
+}
+
+export async function resendVerification(): Promise<FormState> {
+  const user = await requireUser();
+  if (user.emailVerified) return;
+  const doc = await User.findById(user.id).lean();
+  if (doc?.verifySentAt && Date.now() - +doc.verifySentAt < 60_000) return { error: "wait a minute before asking again" };
+  await sendVerifyEmail(user);
+  await User.updateOne({ _id: user.id }, { $set: { verifySentAt: new Date() } });
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {

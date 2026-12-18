@@ -194,7 +194,7 @@ export async function seedDemoData() {
   if (await User.countDocuments()) return;
   uid = 0;
   const passwordHash = await hashPassword(DEMO_PASSWORD);
-  const mkUser = (email: string, name: string) => User.create({ email, name, passwordHash });
+  const mkUser = (email: string, name: string) => User.create({ email, name, passwordHash, emailVerifiedAt: new Date() });
 
   const [admin, coach, parent, player, batumi] = await Promise.all([
     mkUser("admin@demo.test", "Nino Beridze"),

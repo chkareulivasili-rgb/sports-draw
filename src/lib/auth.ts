@@ -34,6 +34,19 @@ export async function startSession(userId: string, tokenVersion: number) {
   });
 }
 
+/** Signed, 24-hour link token proving the holder received mail at this address. */
+export const emailToken = (userId: string, email: string) =>
+  new SignJWT({ purpose: "verify-email", email }).setProtectedHeader({ alg: "HS256" }).setSubject(userId).setIssuedAt().setExpirationTime("24h").sign(secret());
+
+export async function readEmailToken(token: string) {
+  try {
+    const { payload } = await jwtVerify(token, secret());
+    return payload.purpose === "verify-email" && payload.sub && typeof payload.email === "string" ? { userId: payload.sub, email: payload.email } : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function endSession() {
   (await cookies()).delete(COOKIE);
 }
@@ -44,6 +57,7 @@ export type CurrentUser = {
   email: string;
   academyId: string | null;
   role: "admin" | "coach" | null;
+  emailVerified: boolean;
 };
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -61,6 +75,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       email: user.email,
       academyId: m ? String(m.academyId) : null,
       role: (m?.role as CurrentUser["role"]) ?? null,
+      emailVerified: !!user.emailVerifiedAt,
     };
   } catch {
     return null;

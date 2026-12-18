@@ -9,6 +9,9 @@ const userSchema = new Schema(
     name: { type: String, required: true },
     locale: { type: String, default: "en" },
     tokenVersion: { type: Number, default: 0 },
+    // Set when the user opens the confirmation link. Invites (player, parent, coach) only link to confirmed emails.
+    emailVerifiedAt: Date,
+    verifySentAt: Date,
     googleId: String,
   },
   { timestamps: true },

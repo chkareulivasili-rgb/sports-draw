@@ -39,8 +39,9 @@ export async function addPlayer(teamId: string, form: FormData) {
   const parentEmails = str(form, "parentEmails").toLowerCase().split(/[,\s]+/).filter((e) => e.includes("@"));
   const birthDate = str(form, "birthDate");
   if (!str(form, "firstName") || !isYmd(birthDate)) return { error: "First name and birth date are required" };
-  const linkedPlayer = email ? await User.findOne({ email }).lean() : null;
-  const parents = parentEmails.length ? await User.find({ email: { $in: parentEmails } }).lean() : [];
+  // Only confirmed accounts link now; others link when they confirm their email (see /verify).
+  const linkedPlayer = email ? await User.findOne({ email, emailVerifiedAt: { $ne: null } }).lean() : null;
+  const parents = parentEmails.length ? await User.find({ email: { $in: parentEmails }, emailVerifiedAt: { $ne: null } }).lean() : [];
   await Player.create({
     academyId: team.academyId,
     teamIds: [team._id],
@@ -184,7 +185,8 @@ export async function addCoach(form: FormData) {
   if (user.role !== "admin") throw new Error("Only academy admins can add coaches");
   const email = str(form, "email").toLowerCase();
   if (!email.includes("@")) return { error: "Enter an email address" };
-  const existing = await User.findOne({ email }).lean();
+  // An unconfirmed account stays a pending invite until its owner confirms the email.
+  const existing = await User.findOne({ email, emailVerifiedAt: { $ne: null } }).lean();
   if (existing) {
     const m = await Membership.findOne({ userId: existing._id }).lean();
     if (m && String(m.academyId) !== String(user.academyId)) return { error: "That person already belongs to another academy" };

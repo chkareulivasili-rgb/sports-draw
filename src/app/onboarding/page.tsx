@@ -18,7 +18,7 @@ export default async function Onboarding() {
       <div className="card auth">
         <h3>I'm a parent or player</h3>
         <p className="muted small">
-          Nothing to do here. When your coach adds your email to a player, the team's schedule shows up on your dashboard.
+          Confirm your email with the link we sent. When your coach adds that email to a player, the team's schedule shows up on your dashboard.
         </p>
         <Link href="/dashboard" className="btn secondary">Go to dashboard</Link>
       </div>
