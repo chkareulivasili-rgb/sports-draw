@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AlarmNudge from "@/components/AlarmNudge";
+import { mapsLink, RsvpButtons } from "@/components/FamilyPanel";
 import { createTeam } from "@/actions/team";
 import { SubmitButton } from "@/components/forms";
 import Icon from "@/components/Icon";
@@ -7,7 +8,7 @@ import { ageOn, sideFor, teamTheme } from "@/lib/age";
 import { requireUser } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
 import { relDay } from "@/lib/dates";
-import { Academy, Player, Practice, Team } from "@/lib/models";
+import { Academy, Player, Practice, Team, Ride, Rsvp } from "@/lib/models";
 import { inSports, SPORTS } from "@/lib/sports";
 
 const THEME_LABEL = { kids: "Kids", adults: "Adults", neutral: "Mixed ages" } as const;
@@ -114,10 +115,18 @@ export default async function Dashboard() {
     Practice.find({ teamId: { $in: teamIds }, date: { $gte: startOfToday() } }).sort({ date: 1 }).limit(60).lean(),
   ]);
   const teamById = new Map(teams.map((t) => [String(t._id), t]));
+  const ids = upcoming.map((p) => p._id);
+  const [rsvps, rides] = await Promise.all([
+    Rsvp.find({ practiceId: { $in: ids }, playerId: { $in: players.map((p) => p._id) } }).lean(),
+    Ride.find({ practiceId: { $in: ids } }, { practiceId: 1, kind: 1, seats: 1, riders: 1 }).lean(),
+  ]);
+  const replyOf = (pr: unknown, pl: unknown) => rsvps.find((r) => String(r.practiceId) === String(pr) && String(r.playerId) === String(pl))?.status;
+  const seatsAt = (pr: unknown) => rides.filter((r) => String(r.practiceId) === String(pr) && r.kind === "offer").reduce((n, r) => n + r.seats - r.riders.length, 0);
+  const asksAt = (pr: unknown) => rides.filter((r) => String(r.practiceId) === String(pr) && r.kind === "ask").length;
 
   return (
     <>
-      <div className="page-head"><div><h1>Hi, {user.name.split(" ")[0]}</h1><div className="muted">Upcoming practices for {players.length === 1 ? "your team" : "each of your players"}.</div></div></div>
+      <div className="page-head"><div><h1>Hi, {user.name.split(" ")[0]}</h1><div className="muted">Upcoming practices for {players.length === 1 ? "your team" : "each of your players"}.</div></div>{players.length > 0 && <Link href="/account#calendar" className="btn secondary"><Icon name="calendar" size={16} /> Add to my calendar</Link>}</div>
       {players.length > 0 && <AlarmNudge />}
       {players.length === 0 ? (
         <div className="card empty">
@@ -156,6 +165,17 @@ export default async function Dashboard() {
                     <span className="np-team muted small">{team(next.teamId)?.name}</span>
                   </Link>
                 ) : <p className="muted">No upcoming practices.</p>}
+                {next && (
+                  <div className="np-extra">
+                    <RsvpButtons practiceId={String(next._id)} kid={{ id: String(p._id), name: p.firstName }} status={replyOf(next._id, p._id)} />
+                    <div className="row">
+                      {next.location && <a className="btn ghost sm" href={mapsLink(next.location)} target="_blank" rel="noreferrer"><Icon name="pin" size={14} /> Directions</a>}
+                      <Link className="btn ghost sm" href={`/teams/${next.teamId}/practices/${next._id}#carpool`}>
+                        <Icon name="users" size={14} /> Carpool{seatsAt(next._id) > 0 ? ` · ${seatsAt(next._id)} seats` : asksAt(next._id) ? ` · ${asksAt(next._id)} asking` : ""}
+                      </Link>
+                    </div>
+                  </div>
+                )}
                 {later.length > 0 && (
                   <ul className="later">
                     {later.map((pr) => (

@@ -118,3 +118,12 @@ export function alarmEmail(u: { email: string; name: string }, e: { title: strin
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Tells the team's players and parents right away, e.g. when a practice moves or is cancelled. */
+export async function notifyTeam(teamId: string, msg: { title: string; body: string; path: string }) {
+  const url = siteUrl() + msg.path;
+  for (const u of await recipients(teamId)) {
+    await sendPush(String(u._id), { title: msg.title, body: msg.body, url }).catch((err) => console.error("push", err));
+    if (u.emailAlarms !== false) await sendEmail(alarmEmail(u, msg, url, "Schedule change")).catch((err) => console.error("change email", err));
+  }
+}

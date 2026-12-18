@@ -6,9 +6,11 @@ import { redirect } from "next/navigation";
 import { requireTeamEdit } from "@/lib/access";
 import { requireStaff } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
-import { parseYmd } from "@/lib/dates";
+import { parseYmd, relDay, ymd } from "@/lib/dates";
+import { after } from "next/server";
+import { at, notifyTeam } from "@/lib/reminders";
 import {
-  Academy, Membership, MonthlyPlan, Player, Practice, Team, User, WeeklyPlan, YearlyProgram,
+  Academy, Membership, MonthlyPlan, Player, Practice, Ride, Rsvp, Team, User, WeeklyPlan, YearlyProgram,
 } from "@/lib/models";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -114,6 +116,7 @@ export async function savePractice(teamId: string, practiceId: string, data: Pra
   mustId(practiceId);
   await requireTeamEdit(teamId);
   if (!isYmd(data.date)) return { error: "Pick a date for the practice" };
+  const before = await Practice.findOne({ _id: practiceId, teamId }).lean();
   await Practice.updateOne(
     { _id: practiceId, teamId },
     {
@@ -129,13 +132,37 @@ export async function savePractice(teamId: string, practiceId: string, data: Pra
     },
   );
   revalidatePath(`/teams/${teamId}`);
+  if (before && (ymd(before.date) !== data.date || before.startTime !== data.startTime || before.location !== data.location)) {
+    const was = at(before.date, before.startTime), now = at(parseYmd(data.date), data.startTime);
+    // Only practices still ahead matter to families.
+    if (Math.max(+was, +now) > Date.now()) {
+      const team = await Team.findById(teamId, { name: 1 }).lean();
+      const when = `${relDay(now)} ${data.startTime}`;
+      after(() => notifyTeam(teamId, {
+        title: `Practice changed · ${team?.name ?? "Your team"}`,
+        body: `Now ${when}${data.location ? ` at ${data.location}` : ""} (was ${relDay(was)} ${before.startTime}${before.location && before.location !== data.location ? ` at ${before.location}` : ""}).`,
+        path: `/teams/${teamId}/practices/${practiceId}`,
+      }));
+    }
+  }
   return { ok: true };
 }
 
 export async function deletePractice(teamId: string, practiceId: string) {
   mustId(practiceId);
   await requireTeamEdit(teamId);
-  await Practice.deleteOne({ _id: practiceId, teamId });
+  const gone = await Practice.findOneAndDelete({ _id: practiceId, teamId }).lean();
+  if (gone) {
+    await Promise.all([Rsvp.deleteMany({ practiceId }), Ride.deleteMany({ practiceId })]);
+    if (+at(gone.date, gone.startTime) > Date.now()) {
+      const team = await Team.findById(teamId, { name: 1 }).lean();
+      after(() => notifyTeam(teamId, {
+        title: `Practice cancelled · ${team?.name ?? "Your team"}`,
+        body: `${relDay(gone.date)} ${gone.startTime}${gone.location ? ` at ${gone.location}` : ""} is cancelled.`,
+        path: `/teams/${teamId}?tab=practices`,
+      }));
+    }
+  }
   redirect(`/teams/${teamId}?tab=practices`);
 }
 

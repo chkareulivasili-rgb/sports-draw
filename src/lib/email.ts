@@ -5,7 +5,7 @@ import { emailToken } from "./auth";
 /** True when no mail service is configured outside production: the app shows links on screen instead. */
 export const mailOff = () => !process.env.RESEND_API_KEY && process.env.NODE_ENV !== "production";
 
-async function origin() {
+export async function origin() {
   if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
   const h = await headers();
   return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;

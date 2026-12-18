@@ -1,5 +1,6 @@
 import { saveSports } from "@/actions/auth";
-import { saveEmailAlarms, sendTestAlarm } from "@/actions/alarms";
+import { makeCalLink, saveEmailAlarms, sendTestAlarm } from "@/actions/alarms";
+import { origin } from "@/lib/email";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import { relDay } from "@/lib/dates";
@@ -17,7 +18,10 @@ export const metadata = { title: "Settings – Sports Draw" };
 
 export default async function AccountPage() {
   const user = await requireUser();
-  const emailAlarms = (await User.findById(user.id, { emailAlarms: 1 }).lean())?.emailAlarms !== false;
+  const me = await User.findById(user.id, { emailAlarms: 1, calToken: 1 }).lean();
+  const emailAlarms = me?.emailAlarms !== false;
+  const feed = me?.calToken ? `${await origin()}/cal/${me.calToken}.ics` : null;
+  const webcal = feed?.replace(/^https?:/, "webcal:");
   const alarms = user.role ? [] : (await nextAlarms(user.id)).slice(0, 6);
   const now = Date.now();
   return (
@@ -25,7 +29,7 @@ export default async function AccountPage() {
       <div className="page-head">
         <div>
           <h1>Settings</h1>
-          <div className="muted">Your sports and your alarms.</div>
+          <div className="muted">Alarms, your calendar and your sports.</div>
         </div>
       </div>
 
@@ -70,6 +74,29 @@ export default async function AccountPage() {
         <ActionForm action={sendTestAlarm} success="Test alarm sent" className="alarm-test">
           <SubmitButton className="secondary" pending="Sending…">Send me a test alarm</SubmitButton>
         </ActionForm>
+      </section>
+
+      <section className="card stack" id="calendar" style={{ marginTop: "1.25rem" }}>
+        <div>
+          <h2>Your calendar</h2>
+          <div className="muted small">Every practice and game day in Google, Apple or Outlook calendar, next to work and school. Changes show up there on their own.</div>
+        </div>
+        {feed && webcal ? (
+          <>
+            <div className="row">
+              <a className="btn" href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noreferrer"><Icon name="calendar" size={16} /> Add to Google Calendar</a>
+              <a className="btn secondary" href={webcal}>Apple or Outlook</a>
+            </div>
+            <label className="fld"><span>Calendar link (keep it private: anyone with it sees the schedule)</span><input readOnly value={feed} /></label>
+            <ActionForm action={makeCalLink.bind(null, true)} success="New link made. Old calendar links stop updating.">
+              <SubmitButton className="ghost sm" pending="Making…">Make a new link</SubmitButton>
+            </ActionForm>
+          </>
+        ) : (
+          <ActionForm action={makeCalLink.bind(null, false)} success="Calendar link ready">
+            <SubmitButton pending="Making…"><Icon name="calendar" size={16} /> Get my calendar link</SubmitButton>
+          </ActionForm>
+        )}
       </section>
 
       <h2 className="section-title">My sports</h2>

@@ -1,4 +1,5 @@
 "use server";
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { PushSub, User } from "@/lib/models";
@@ -39,4 +40,13 @@ export async function sendTestAlarm() {
   const e = { title: "Test alarm · Sports Draw", body: "This is how game and practice alarms look." };
   await sendPush(user.id, { title: `In ${PRACTICE_LEAD_H} hours: ${e.title}`, body: e.body, url: "/account" });
   if (u.emailAlarms !== false) await sendEmail(alarmEmail(u, e, `${siteUrl()}/account`, `In ${PRACTICE_LEAD_H} hours`));
+}
+
+/** Makes (or, with renew, replaces) the secret behind the personal calendar link. */
+export async function makeCalLink(renew: boolean) {
+  const user = await requireUser();
+  const u = await User.findById(user.id, { calToken: 1 }).lean();
+  if (u?.calToken && !renew) return;
+  await User.updateOne({ _id: user.id }, { $set: { calToken: randomBytes(18).toString("base64url") } });
+  revalidatePath("/account");
 }

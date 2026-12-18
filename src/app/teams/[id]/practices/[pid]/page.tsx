@@ -9,11 +9,12 @@ import type { Diagram } from "@/components/diagram-types";
 import { getTeamAccess } from "@/lib/access";
 import { sideFor, teamTheme } from "@/lib/age";
 import { fmtDate, ymd } from "@/lib/dates";
-import { Drill, Player, Practice } from "@/lib/models";
+import { Drill, Player, Practice, Ride, Rsvp } from "@/lib/models";
+import FamilyPanel from "@/components/FamilyPanel";
 
 export default async function PracticePage({ params }: { params: Promise<{ id: string; pid: string }> }) {
   const { id, pid } = await params;
-  const { team, canEdit } = await getTeamAccess(id);
+  const { user, team, canEdit } = await getTeamAccess(id);
   if (!isValidObjectId(pid)) notFound();
   const practice = await Practice.findOne({ _id: pid, teamId: id }).lean();
   if (!practice) notFound();
@@ -23,6 +24,10 @@ export default async function PracticePage({ params }: { params: Promise<{ id: s
     Drill.find(canEdit ? { academyId: team.academyId } : { _id: { $in: practice.blocks.map((b) => b.drillId).filter(Boolean) } }).sort({ title: 1 }).lean(),
   ]);
   const theme = teamTheme(players.map((p) => p.birthDate));
+  const [rsvps, rides] = await Promise.all([Rsvp.find({ practiceId: pid }).lean(), Ride.find({ practiceId: pid }).lean()]);
+  const kids = players.filter((p) => String(p.userId) === user.id || p.parentUserIds.map(String).includes(user.id));
+  const reply = (p: (typeof players)[number]) => rsvps.find((r) => String(r.playerId) === String(p._id))?.status;
+  const names = (st?: string) => players.filter((p) => reply(p) === st).map((p) => `${p.firstName} ${p.lastName[0]}.`);
 
   return (
     <div className={`theme-${theme}`}>
@@ -42,6 +47,17 @@ export default async function PracticePage({ params }: { params: Promise<{ id: s
           <PrintButton />
         </div>
       </div>
+      <FamilyPanel
+        practiceId={pid}
+        location={practice.location}
+        kids={kids.map((k) => ({ id: String(k._id), name: k.firstName }))}
+        rsvps={rsvps.map((r) => ({ playerId: String(r.playerId), status: r.status }))}
+        rides={rides.map((r) => ({
+          id: String(r._id), kind: r.kind, mine: String(r.userId) === user.id, userName: r.userName ?? "", from: r.from, contact: r.contact, seats: r.seats,
+          riders: r.riders.map((x) => ({ playerId: String(x.playerId), name: x.name ?? "" })),
+        }))}
+        coach={canEdit ? { going: names("yes"), out: names("no"), noReply: names(undefined) } : undefined}
+      />
       <PracticeEditor
         teamId={id}
         practiceId={pid}

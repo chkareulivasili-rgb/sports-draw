@@ -716,3 +716,31 @@ label.check input { width: 18px; height: 18px; flex: none; accent-color: var(--p
 .alarm-nudge .grow { flex: 1; min-width: 0; }
 @media (max-width: 560px) { .alarm-nudge { flex-wrap: wrap; } .alarm-nudge .grow { flex-basis: calc(100% - 52px); } }
 .no-time { font-size: .75rem; font-weight: 600; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: .1rem .4rem; justify-self: start; }
+
+/* getting there: replies, carpool, directions */
+.family { display: grid; gap: .9rem; margin-bottom: 1.25rem; }
+.family-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.family-top h2 { margin: 0; }
+.family-kid { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--bg); }
+.rsvp { display: flex; gap: .4rem; }
+.rsvp button { padding: .35rem .8rem; font-size: .88rem; background: var(--card); color: var(--ink); border: 1px solid var(--line-strong); }
+.rsvp button:hover { background: var(--bg); }
+.rsvp button.rsvp-yes.on { background: #15803d; border-color: #15803d; color: #fff; }
+.rsvp button.rsvp-no.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+.rsvp-sum { display: grid; gap: .35rem; padding: .7rem .85rem; border-radius: 10px; background: var(--bg); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .35rem; vertical-align: middle; }
+.dot.yes { background: #15803d; } .dot.no { background: var(--danger); } .dot.none { background: var(--line-strong); }
+.family-h { margin: .3rem 0 0; font-size: 1rem; }
+.rides { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.ride { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 10px; }
+.ride-main { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+.ride-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); flex: none; }
+.ride.ask .ride-icon { background: var(--warn-soft); color: var(--warn); }
+.ride-forms { display: flex; gap: .5rem; flex-wrap: wrap; align-items: flex-start; }
+.ride-forms details { flex: 1 1 240px; }
+.ride-forms summary { list-style: none; display: inline-flex; cursor: pointer; }
+.ride-forms summary::-webkit-details-marker { display: none; }
+.ride-form { display: grid; gap: .6rem; margin-top: .6rem; padding: .8rem; border: 1px solid var(--line); border-radius: 10px; }
+.danger-text { color: var(--danger) !important; }
+.np-extra { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin: .6rem 0 .2rem; }
+.np-extra .row { gap: .4rem; }

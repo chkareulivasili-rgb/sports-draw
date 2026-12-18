@@ -16,6 +16,8 @@ const userSchema = new Schema(
     verifySentAt: Date,
     // Email alarms before games (4 h) and practices (2 h). Push alarms are on per device (PushSub).
     emailAlarms: { type: Boolean, default: true },
+    // Secret for the personal calendar feed (/cal/<token>); new token = old calendar links stop working.
+    calToken: String,
     googleId: String,
   },
   { timestamps: true },
@@ -180,6 +182,28 @@ const reminderSchema = new Schema({
   sentAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 * 14 },
 });
 
+// A parent's or player's reply for one child and one practice.
+const rsvpSchema = new Schema({
+  practiceId: { type: ObjectId, ref: "Practice", required: true, index: true },
+  playerId: { type: ObjectId, ref: "Player", required: true },
+  status: { type: String, enum: ["yes", "no"], required: true },
+  by: { type: ObjectId, ref: "User" },
+}, { timestamps: true });
+rsvpSchema.index({ practiceId: 1, playerId: 1 }, { unique: true });
+
+// Carpool for one practice: a parent offering seats, or a child who needs a ride.
+const rideSchema = new Schema({
+  practiceId: { type: ObjectId, ref: "Practice", required: true, index: true },
+  kind: { type: String, enum: ["offer", "ask"], required: true },
+  userId: { type: ObjectId, ref: "User", required: true },
+  userName: String,
+  from: { type: String, default: "" },
+  contact: { type: String, default: "" },
+  seats: { type: Number, default: 0 },
+  // offer: children riding along; ask: the one child who needs a ride
+  riders: { type: [new Schema({ playerId: ObjectId, name: String, userId: ObjectId }, { _id: false })], default: [] },
+});
+
 function getModel<T extends Schema>(name: string, schema: T) {
   return (models[name] as Model<InferSchemaType<T>>) || model(name, schema);
 }
@@ -198,5 +222,8 @@ export const Tournament = getModel("Tournament", tournamentSchema);
 
 export const PushSub = getModel("PushSub", pushSubSchema);
 export const Reminder = getModel("Reminder", reminderSchema);
+
+export const Rsvp = getModel("Rsvp", rsvpSchema);
+export const Ride = getModel("Ride", rideSchema);
 
 export const Types = mongoose.Types;
