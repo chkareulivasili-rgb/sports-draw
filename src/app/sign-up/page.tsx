@@ -2,7 +2,7 @@ import Link from "next/link";
 import { signUp } from "@/actions/auth";
 import AuthForm from "@/components/AuthForm";
 import Icon from "@/components/Icon";
-import SportPicker from "@/components/SportPicker";
+import SportPicker, { SportPreview } from "@/components/SportPicker";
 
 const POINTS = [
   "Only your sports: their courts, drills and schedules",
@@ -16,6 +16,7 @@ export default function SignUpPage() {
       <div className="su-intro">
         <h1>Create your game</h1>
         <p>Choose your sports and Sports Draw sets itself up around them.</p>
+        <SportPreview />
         <ul>
           {POINTS.map((p) => <li key={p}><Icon name="check" size={16} /> {p}</li>)}
         </ul>
@@ -27,14 +28,13 @@ export default function SignUpPage() {
         <AuthForm
           action={signUp}
           submit="Create account"
+          before={<><SportPicker step={1} /><h2 className="su-step"><i className="su-num">2</i>Your details</h2></>}
           fields={[
             { name: "name", label: "Full name", autoComplete: "name" },
             { name: "email", label: "Email", type: "email", autoComplete: "email" },
             { name: "password", label: "Password (8+ characters)", type: "password", autoComplete: "new-password" },
           ]}
-        >
-          <SportPicker />
-        </AuthForm>
+        />
         <p className="su-foot">Have an account? <Link href="/sign-in">Sign in</Link></p>
       </div>
     </div>
