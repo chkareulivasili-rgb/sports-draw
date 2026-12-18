@@ -281,14 +281,6 @@ details.past .practice-list { opacity: .92; }
 .practice-meta .span4 { grid-column: 1 / -1; }
 fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:disabled select { background: #fafbf9; color: var(--ink); border-color: var(--line); }
-.sport-picker { border: 0; padding: 0; margin: 0; min-width: 0; }
-.sport-picker legend { font-size: .84rem; font-weight: 600; color: var(--muted); margin-bottom: .45rem; padding: 0; }
-.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .4rem; }
-.sp-opt { display: flex; align-items: center; gap: .5rem; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: .88rem; font-weight: 600; cursor: pointer; }
-.sp-opt input { accent-color: var(--sp); margin: 0; width: 1.05rem; height: 1.05rem; flex: none; padding: 0; }
-.sp-opt span { flex: 1; text-align: left; line-height: 1.2; }
-.sp-opt:has(input:checked) { border-color: var(--sp); box-shadow: inset 0 0 0 1px var(--sp); }
-.sp-opt:has(input:focus-visible) { outline: 2px solid var(--sp); outline-offset: 2px; }
 .drill { display: grid; grid-template-columns: 36px 1fr 340px; gap: 1rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: .9rem; box-shadow: var(--shadow); }
 .drill-num { width: 36px; height: 36px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 800; font-family: var(--font-display), sans-serif; background: #2b6f40; }
 .phase-warmup .drill-num { background: #995c00; }
@@ -345,7 +337,6 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
 /* ---------- auth ---------- */
 .auth-wrap { display: flex; gap: 1.2rem; justify-content: center; align-items: flex-start; flex-wrap: wrap; padding-top: 2rem; }
 .auth { width: min(420px, 100%); }
-.auth:has(.sport-picker) { width: min(580px, 100%); }
 .demo-btn { width: 100%; justify-content: space-between; }
 
 /* ---------- landing ---------- */
@@ -493,7 +484,7 @@ body:has(.landing) .public-nav .btn.ghost:hover { background: rgba(255,255,255,.
 .landing .features p { color: var(--home-muted); }
 .landing :focus-visible { outline-color: #fff; }
 body:has(.landing) ::selection { background: #fff; color: #000; }
-body:has(.landing) .demo-badge { background: #1c1c1c; color: #d4d4d4; border-color: rgba(255,255,255,.15); }
+body:has(.landing) .demo-badge, body:has(.signup) .demo-badge { background: #1c1c1c; color: #d4d4d4; border-color: rgba(255,255,255,.15); }
 
 /* ---------- sport schedules: each sport has its own palette (--sp*), court banner and layout style ---------- */
 .sched { --accent: var(--sp); --accent-ink: var(--sp-ink); --accent-soft: var(--sp-soft); }
@@ -599,3 +590,61 @@ body:has(.landing) .demo-badge { background: #1c1c1c; color: #d4d4d4; border-col
 .day-row:has(.kind-select) { flex-direction: column; align-items: stretch; }
 .day-row:has(.kind-select) select { width: 100%; flex: none; }
 .sb-stats { flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---------- sport picker (sign-up and My sports) ---------- */
+.sport-picker { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sport-picker legend { display: flex; justify-content: space-between; align-items: baseline; width: 100%; padding: 0; margin-bottom: .55rem; font-size: .84rem; font-weight: 600; color: var(--muted); }
+.sport-picker legend span { font-weight: 500; font-size: .78rem; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: .5rem; }
+.sp-opt { position: relative; display: flex; flex-direction: column; gap: .4rem; padding: .4rem .4rem .5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; transition: border-color .15s, transform .15s, background .15s; }
+.sp-opt:hover { border-color: var(--line-strong); }
+.sp-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; } /* still focusable and read out */
+.sp-thumb { display: block; width: 100%; height: auto; border-radius: 7px; filter: grayscale(1) contrast(.9); opacity: .55; transition: filter .2s, opacity .2s; }
+.sp-name { font-size: .82rem; font-weight: 600; line-height: 1.2; padding: 0 .15rem; }
+.sp-check { position: absolute; top: .55rem; right: .55rem; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--ink); fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .15s; }
+.sp-opt:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.sp-opt:has(input:checked) .sp-thumb { filter: none; opacity: 1; }
+.sp-opt:has(input:checked) .sp-check { opacity: 1; transform: none; }
+.sp-opt:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sp-opt, .sp-thumb, .sp-check { transition: none; } }
+
+/* ---------- sign-up: same black and white world as the home page ---------- */
+body:has(.signup) { --home-bg: #050505; --home-surface: #111; --home-line: rgba(255,255,255,.1); --home-muted: #a3a3a3; background: var(--home-bg); color: #f2f2f2; }
+body:has(.signup) .topbar { background: rgba(5,5,5,.85); backdrop-filter: blur(10px); border-bottom-color: var(--home-line); }
+body:has(.signup) .brand { color: #fff; }
+body:has(.signup) .logo { background: #fff; color: #000; }
+body:has(.signup) .public-nav .btn.ghost { color: #f2f2f2; }
+body:has(.signup) .public-nav .btn.ghost:hover { background: rgba(255,255,255,.08); }
+body:has(.signup) .public-nav .btn:not(.ghost) { background: #fff; border-color: #fff; color: #000; }
+body:has(.signup) ::selection { background: #fff; color: #000; }
+.signup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: 3.5rem; align-items: start; max-width: 1120px; margin: 1.5rem auto 0; }
+.su-intro { position: sticky; top: 6rem; padding-top: 1rem; }
+.su-intro h1 { font-size: clamp(2.2rem, 4.2vw, 3.4rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; color: #fff; margin: 0 0 1rem; }
+.su-intro > p { color: var(--home-muted); font-size: 1.08rem; max-width: 30rem; margin: 0 0 1.5rem; }
+.su-intro ul { list-style: none; padding: 0; margin: 0 0 1.75rem; display: grid; gap: .75rem; }
+.su-intro li { display: flex; gap: .6rem; align-items: flex-start; color: #e8e8e8; }
+.su-intro li .icon { flex: none; margin-top: .15rem; padding: 2px; border-radius: 50%; background: #fff; color: #000; }
+.su-intro .su-note { font-size: .88rem; color: var(--home-muted); max-width: 30rem; padding-top: 1.25rem; border-top: 1px solid var(--home-line); }
+.su-card { background: var(--home-surface); border: 1px solid var(--home-line); border-radius: 18px; padding: 1.75rem; box-shadow: 0 50px 100px -40px rgba(0,0,0,.9), 0 0 120px -50px rgba(255,255,255,.12); }
+.su-card .fld { color: var(--home-muted); }
+.su-card input:not([type=checkbox]) { background: #080808; border-color: rgba(255,255,255,.16); color: #fff; }
+.su-card input:not([type=checkbox]):hover { border-color: rgba(255,255,255,.3); }
+.su-card input:focus-visible { outline-color: #fff; border-color: #fff; }
+.su-card button[type=submit] { background: #fff; border-color: #fff; color: #000; padding: .75rem 1rem; font-size: 1rem; }
+.su-card button[type=submit]:hover { background: #dcdcdc; border-color: #dcdcdc; }
+.su-card .error { color: #ff8a80; }
+.su-card .sport-picker legend { color: var(--home-muted); }
+.su-card .sp-opt { background: #0a0a0a; border-color: rgba(255,255,255,.1); color: #d4d4d4; }
+.su-card .sp-opt:hover { border-color: rgba(255,255,255,.28); }
+.su-card .sp-opt:has(input:checked) { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; background: #161616; color: #fff; }
+.su-card .sp-opt:has(input:focus-visible) { outline-color: #fff; }
+.su-card .sp-check { background: #fff; stroke: #000; }
+.su-foot { margin: 1.1rem 0 0; font-size: .9rem; color: var(--home-muted); }
+.su-foot a { color: #fff; }
+@media (max-width: 900px) {
+  .signup { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; margin-top: .5rem; }
+  .su-intro { position: static; padding-top: 0; }
+  .su-intro ul, .su-intro .su-note { display: none; }
+  .su-card { padding: 1.15rem; }
+  .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

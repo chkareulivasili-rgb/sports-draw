@@ -1,20 +1,32 @@
 import Link from "next/link";
 import { signUp } from "@/actions/auth";
 import AuthForm from "@/components/AuthForm";
+import Icon from "@/components/Icon";
 import SportPicker from "@/components/SportPicker";
+
+const POINTS = [
+  "Only your sports: their courts, drills and schedules",
+  "Practices, weekly to yearly plans and tournament draws",
+  "Parents and players see their own schedule",
+];
 
 export default function SignUpPage() {
   return (
-    <div className="auth-wrap">
-      <div className="card auth">
-        <h1>Create account</h1>
-        <p className="muted small">
-          Coaches: create your academy after signing up. Parents and players: use the email your coach registered,
-          and your child's or your own schedule appears automatically.
+    <div className="signup">
+      <div className="su-intro">
+        <h1>Create your game</h1>
+        <p>Choose your sports and Sports Draw sets itself up around them.</p>
+        <ul>
+          {POINTS.map((p) => <li key={p}><Icon name="check" size={16} /> {p}</li>)}
+        </ul>
+        <p className="su-note">
+          Coaches create their academy right after signing up. Parents and players: use the email your coach registered.
         </p>
+      </div>
+      <div className="su-card">
         <AuthForm
           action={signUp}
-          submit="Sign up"
+          submit="Create account"
           fields={[
             { name: "name", label: "Full name", autoComplete: "name" },
             { name: "email", label: "Email", type: "email", autoComplete: "email" },
@@ -23,7 +35,7 @@ export default function SignUpPage() {
         >
           <SportPicker />
         </AuthForm>
-        <p className="muted small">Have an account? <Link href="/sign-in">Sign in</Link></p>
+        <p className="su-foot">Have an account? <Link href="/sign-in">Sign in</Link></p>
       </div>
     </div>
   );
