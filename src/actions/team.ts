@@ -1,5 +1,6 @@
 "use server";
 import { randomBytes } from "crypto";
+import { isValidObjectId } from "mongoose";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireTeamEdit } from "@/lib/access";
@@ -11,6 +12,9 @@ import {
 } from "@/lib/models";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+/** Ids arrive from the client: a malformed one would make Mongoose throw a CastError (500). */
+const mustId = (...ids: string[]) => { if (!ids.every(isValidObjectId)) throw new Error("Not found"); };
+const isYmd = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
 
 export async function createTeam(form: FormData) {
@@ -34,7 +38,7 @@ export async function addPlayer(teamId: string, form: FormData) {
   const email = str(form, "email").toLowerCase() || undefined;
   const parentEmails = str(form, "parentEmails").toLowerCase().split(/[,\s]+/).filter((e) => e.includes("@"));
   const birthDate = str(form, "birthDate");
-  if (!str(form, "firstName") || !birthDate) return;
+  if (!str(form, "firstName") || !isYmd(birthDate)) return { error: "First name and birth date are required" };
   const linkedPlayer = email ? await User.findOne({ email }).lean() : null;
   const parents = parentEmails.length ? await User.find({ email: { $in: parentEmails } }).lean() : [];
   await Player.create({
@@ -52,6 +56,7 @@ export async function addPlayer(teamId: string, form: FormData) {
 }
 
 export async function removePlayer(teamId: string, playerId: string) {
+  mustId(playerId);
   await requireTeamEdit(teamId);
   await Player.updateOne({ _id: playerId }, { $pull: { teamIds: teamId } });
   revalidatePath(`/teams/${teamId}`);
@@ -59,6 +64,7 @@ export async function removePlayer(teamId: string, playerId: string) {
 
 export async function createPractice(teamId: string, form: FormData) {
   const { team } = await requireTeamEdit(teamId);
+  if (!isYmd(str(form, "date"))) throw new Error("Pick a date for the practice");
   const first = parseYmd(str(form, "date"));
   const weeks = Math.min(Math.max(1, Number(str(form, "repeat")) || 1), 26);
   const docs = await Practice.insertMany(
@@ -75,6 +81,7 @@ export async function createPractice(teamId: string, form: FormData) {
 
 /** Copies a practice (goals, drills, place, time) to the same weekday next week. */
 export async function duplicatePractice(teamId: string, practiceId: string) {
+  mustId(practiceId);
   await requireTeamEdit(teamId);
   const p = await Practice.findOne({ _id: practiceId, teamId }).lean();
   if (!p) throw new Error("Practice not found");
@@ -93,7 +100,9 @@ type PracticeInput = {
 };
 
 export async function savePractice(teamId: string, practiceId: string, data: PracticeInput) {
+  mustId(practiceId);
   await requireTeamEdit(teamId);
+  if (!isYmd(data.date)) return { error: "Pick a date for the practice" };
   await Practice.updateOne(
     { _id: practiceId, teamId },
     {
@@ -113,6 +122,7 @@ export async function savePractice(teamId: string, practiceId: string, data: Pra
 }
 
 export async function deletePractice(teamId: string, practiceId: string) {
+  mustId(practiceId);
   await requireTeamEdit(teamId);
   await Practice.deleteOne({ _id: practiceId, teamId });
   redirect(`/teams/${teamId}?tab=practices`);
@@ -173,12 +183,12 @@ export async function addCoach(form: FormData) {
   const user = await requireStaff();
   if (user.role !== "admin") throw new Error("Only academy admins can add coaches");
   const email = str(form, "email").toLowerCase();
-  if (!email.includes("@")) return;
+  if (!email.includes("@")) return { error: "Enter an email address" };
   const existing = await User.findOne({ email }).lean();
   if (existing) {
-    if (!(await Membership.exists({ userId: existing._id }))) {
-      await Membership.create({ userId: existing._id, academyId: user.academyId, role: "coach" });
-    }
+    const m = await Membership.findOne({ userId: existing._id }).lean();
+    if (m && String(m.academyId) !== String(user.academyId)) return { error: "That person already belongs to another academy" };
+    if (!m) await Membership.create({ userId: existing._id, academyId: user.academyId, role: "coach" });
   } else {
     await Academy.updateOne({ _id: user.academyId }, { $addToSet: { pendingCoachEmails: email } });
   }
@@ -190,6 +200,7 @@ export async function assignCoach(teamId: string, form: FormData) {
   if (user.role !== "admin") throw new Error("Only academy admins can assign coaches");
   const coachId = str(form, "coachId");
   if (!coachId) return;
+  mustId(coachId, teamId);
   const m = await Membership.findOne({ userId: coachId, academyId: user.academyId }).lean();
   if (!m) return;
   await Team.updateOne({ _id: teamId, academyId: user.academyId }, { $addToSet: { coachIds: coachId } });

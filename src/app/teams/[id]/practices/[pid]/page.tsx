@@ -19,7 +19,8 @@ export default async function PracticePage({ params }: { params: Promise<{ id: s
   if (!practice) notFound();
   const [players, drills] = await Promise.all([
     Player.find({ teamIds: id }).sort({ lastName: 1 }).lean(),
-    Drill.find({ academyId: team.academyId }).sort({ title: 1 }).lean(),
+    // Parents and players only get the drills this practice uses, not the academy library.
+    Drill.find(canEdit ? { academyId: team.academyId } : { _id: { $in: practice.blocks.map((b) => b.drillId).filter(Boolean) } }).sort({ title: 1 }).lean(),
   ]);
   const theme = teamTheme(players.map((p) => p.birthDate));
 

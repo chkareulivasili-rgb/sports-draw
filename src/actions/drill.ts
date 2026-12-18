@@ -1,4 +1,5 @@
 "use server";
+import { isValidObjectId } from "mongoose";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
@@ -22,6 +23,7 @@ export async function saveDrill(
   drillId: string,
   data: { title: string; description: string; tags: string[]; diagram: Diagram },
 ) {
+  if (!isValidObjectId(drillId)) throw new Error("Drill not found");
   const user = await requireStaff();
   await dbConnect();
   const res = await Drill.updateOne(
@@ -41,6 +43,7 @@ export async function saveDrill(
 }
 
 export async function deleteDrill(drillId: string) {
+  if (!isValidObjectId(drillId)) throw new Error("Drill not found");
   const user = await requireStaff();
   await Drill.deleteOne({ _id: drillId, academyId: user.academyId });
   redirect("/drills");

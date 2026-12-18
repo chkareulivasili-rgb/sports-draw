@@ -5,7 +5,7 @@ import { deletePractice, savePractice } from "@/actions/team";
 import { slotMinutes } from "@/lib/dates";
 import { DiagramView } from "./Diagram";
 import type { Diagram } from "./diagram-types";
-import { toast, useUnsavedGuard } from "./forms";
+import { errText, toast, useUnsavedGuard } from "./forms";
 import Icon from "./Icon";
 
 type Block = { phase: string; drillId?: string; title: string; durationMin: number; notes: string };
@@ -50,7 +50,11 @@ export default function PracticeEditor({ teamId, practiceId, canEdit, initial, d
   const setAtt = (playerId: string, s: string) =>
     set({ attendance: [...p.attendance.filter((a) => a.playerId !== playerId), ...(s ? [{ playerId, status: s }] : [])] });
   const allPresent = () =>
-    set({ attendance: players.map((pl) => ({ playerId: pl.id, status: att.get(pl.id) && att.get(pl.id) !== "present" ? att.get(pl.id)! : "present" })) });
+    set({ attendance: [
+      // Keep entries of players who have since left the team: their history stays.
+      ...p.attendance.filter((a) => !players.some((pl) => pl.id === a.playerId)),
+      ...players.map((pl) => ({ playerId: pl.id, status: att.get(pl.id) && att.get(pl.id) !== "present" ? att.get(pl.id)! : "present" })),
+    ] });
 
   const total = p.blocks.reduce((s, b) => s + (Number(b.durationMin) || 0), 0);
   const slot = slotMinutes(p.startTime, p.endTime);
@@ -59,11 +63,12 @@ export default function PracticeEditor({ teamId, practiceId, canEdit, initial, d
   const save = () =>
     start(async () => {
       try {
-        await savePractice(teamId, practiceId, { ...p, goals: goals.split("\n") });
+        const res = await savePractice(teamId, practiceId, { ...p, goals: goals.split("\n") });
+        if ("error" in res) return toast(`Couldn't save: ${res.error}. Your changes are still here.`, "err");
         setDirty(false);
         toast("Practice saved");
       } catch (e) {
-        toast(`Couldn't save: ${(e as Error).message}. Your changes are still here.`, "err");
+        toast(`Couldn't save: ${errText(e)}. Your changes are still here.`, "err");
       }
     });
 

@@ -1,4 +1,5 @@
 "use server";
+import { isValidObjectId } from "mongoose";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
@@ -10,6 +11,7 @@ import { drawGroups, roundRobin } from "@/lib/tournament";
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 async function ownTournament(id: string) {
+  if (!isValidObjectId(id)) throw new Error("Tournament not found");
   const user = await requireStaff();
   await dbConnect();
   const t = await Tournament.findOne({ _id: id, organizerAcademyId: user.academyId });
@@ -36,7 +38,8 @@ export async function createTournament(form: FormData) {
 export async function addTournamentTeam(id: string, form: FormData) {
   const t = await ownTournament(id);
   const teamId = str(form, "teamId");
-  if (t.status !== "draft" || !(await Team.exists({ _id: teamId }))) return;
+  if (t.status !== "draft") return { error: "The draw has already been made" };
+  if (!isValidObjectId(teamId) || !(await Team.exists({ _id: teamId }))) return { error: "Pick a team" };
   await Tournament.updateOne({ _id: id }, { $addToSet: { teamIds: teamId } });
   revalidatePath(`/tournaments/${id}`);
 }
@@ -50,6 +53,7 @@ export async function removeTournamentTeam(id: string, teamId: string) {
 
 export async function runDraw(id: string, form: FormData) {
   const t = await ownTournament(id);
+  if (t.status !== "draft") return; // a stale tab must not redo a drawn tournament and wipe results
   const teamIds = t.teamIds.map(String);
   const groupCount = Math.min(Math.max(1, Number(str(form, "groupCount")) || t.groupCount), Math.max(1, Math.floor(teamIds.length / 2)));
   if (teamIds.length < 2) return;

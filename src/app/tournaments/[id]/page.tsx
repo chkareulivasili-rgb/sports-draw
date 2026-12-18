@@ -80,7 +80,7 @@ export default async function TournamentPage({
                 </>
               )}
             </div>
-            <table className="table">
+            <div className="table-wrap"><table className="table">
               <thead><tr><th>Team</th><th>Academy</th>{isOrganizer && <><th>Pot (optional)</th><th /></>}</tr></thead>
               <tbody>
                 {t.teamIds.map((tid) => {
@@ -101,7 +101,7 @@ export default async function TournamentPage({
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
             {isOrganizer && <p className="muted small">Pots seed the draw: teams in the same pot go to different groups.</p>}
           </form>
           {isOrganizer && (

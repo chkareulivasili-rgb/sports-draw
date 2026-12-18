@@ -26,7 +26,7 @@ export default async function DrillsPage({ searchParams }: { searchParams: Promi
         <form action={createDrill}><button type="submit">+ New drill</button></form>
       </div>
       <form className="toolbar">
-        <input name="q" defaultValue={q} placeholder="Search drills…" style={{ maxWidth: 280 }} />
+        <input type="search" name="q" aria-label="Search drills" defaultValue={q} placeholder="Search drills…" style={{ maxWidth: 280 }} />
         {tag && <input type="hidden" name="tag" value={tag} />}
         <button className="secondary" type="submit">Search</button>
         <span className="sep" />

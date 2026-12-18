@@ -121,7 +121,7 @@ input[type="color"] { padding: .15rem; height: 40px; }
 .dirty-note { display: inline-block; margin-left: .6rem; font-size: .86rem; color: var(--warn); font-weight: 600; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; box-shadow: var(--shadow); }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; position: relative; } /* contain absolutely positioned sr-only labels */
 .pill { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
 .pill.over { background: var(--danger-soft); color: var(--danger); }
 .pill.under { background: var(--warn-soft); color: var(--warn); }
@@ -220,7 +220,7 @@ a.session:hover { border-color: var(--accent); }
 .s-open { display: inline-flex; align-items: center; gap: .2rem; font-size: .76rem; font-weight: 700; color: var(--accent-ink); margin-top: .15rem; }
 
 /* ---------- month ---------- */
-.month-layout { display: grid; grid-template-columns: 1fr 320px; gap: 1rem; align-items: start; }
+.month-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
 .side { display: flex; flex-direction: column; gap: 1rem; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--line); gap: 1px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
 .cal-h { background: #fafbf9; text-align: center; font-size: .78rem; font-weight: 700; color: var(--muted); padding: .4rem 0; }
@@ -373,7 +373,7 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
 @media (max-width: 1000px) {
   .grid4 { grid-template-columns: 1fr 1fr; }
   .week { grid-template-columns: repeat(2, 1fr); }
-  .month-layout { grid-template-columns: 1fr; }
+  .month-layout { grid-template-columns: minmax(0, 1fr); }
   .drill { grid-template-columns: 36px 1fr; }
   .drill-diagram { grid-column: 2; }
   .groups { grid-template-columns: 1fr; }
@@ -421,7 +421,7 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
   main { max-width: none; padding: 0; }
   .card, .day, .month-card, .drill, .practice-card { box-shadow: none; break-inside: avoid; }
   .week { grid-template-columns: repeat(7, 1fr); }
-  .month-layout { grid-template-columns: 1fr; }
+  .month-layout { grid-template-columns: minmax(0, 1fr); }
   textarea, input, select { border: 0; padding: 0; resize: none; background: transparent; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

@@ -5,7 +5,7 @@ import { Defs, Element, Field, describe } from "./Diagram";
 import type { Background, Diagram, El } from "./diagram-types";
 import { FIELD_GROUPS } from "./fields";
 import { H, W } from "./diagram-types";
-import { toast, useUnsavedGuard } from "./forms";
+import { errText, toast, useUnsavedGuard } from "./forms";
 import Icon from "./Icon";
 
 type Tool = "select" | "playerA" | "playerB" | "cone" | "ball" | "goal" | "run" | "pass" | "dribble" | "line" | "free" | "text" | "erase";
@@ -52,7 +52,9 @@ export default function DrillEditor(props: {
   const [pending, start] = useTransition();
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null);
-  const nextLabel = useRef({ A: 1, B: 1 });
+  // Continue numbering after the players already on the board, per team.
+  const nextLabel = useRef(Object.fromEntries((["A", "B"] as const).map((t) => [t, 1 + Math.max(0, ...props.diagram.elements
+    .map((e) => (e.type === "player" && e.team === t ? Number(e.label) || 0 : 0)))])) as { A: number; B: number });
   useUnsavedGuard(props.canEdit && dirty);
 
   const commit = (next: Diagram) => {
@@ -85,7 +87,7 @@ export default function DrillEditor(props: {
         setDirty(false);
         toast("Drill saved");
       } catch (err) {
-        toast(`Couldn't save: ${(err as Error).message}. Your drawing is still here.`, "err");
+        toast(`Couldn't save: ${errText(err)}. Your drawing is still here.`, "err");
       }
     });
 

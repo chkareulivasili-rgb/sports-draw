@@ -213,7 +213,7 @@ function Pager({ prev, next, today, label, action }: { prev: string; next: strin
 }
 
 async function WeeklyTab({ teamId, canEdit, editing, week, audience, sport }: { teamId: string; canEdit: boolean; editing: boolean; week?: string; audience: string; sport: SportProfile }) {
-  const start = mondayOf(week ? parseYmd(week) : new Date());
+  const start = mondayOf(week && /^\d{4}-\d{2}-\d{2}$/.test(week) ? parseYmd(week) : new Date());
   const weekStart = ymd(start);
   const [plan, practices] = await Promise.all([
     WeeklyPlan.findOne({ teamId, weekStart }).lean(),

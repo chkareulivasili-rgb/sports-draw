@@ -97,6 +97,12 @@ export function ConfirmButton({
  * Form for a server action that does not redirect: shows a toast on success or
  * failure, keeps the user's input on failure, and warns before leaving with unsaved edits.
  */
+/** Readable error text. Production Next.js hides thrown server-action messages, so swap its stock text. */
+export const errText = (e: unknown) => {
+  const m = (e as Error)?.message ?? "";
+  return !m || /omitted in production|Server Components render/.test(m) ? "something went wrong on the server" : m;
+};
+
 export function ActionForm({
   action, success, children, className, guard = false, resetOnSuccess = false,
 }: {
@@ -120,12 +126,16 @@ export function ActionForm({
         const fd = new FormData(form);
         start(async () => {
           try {
-            await action(fd);
+            const res = await action(fd);
+            if (res && typeof res === "object" && "error" in res && res.error) {
+              toast(`Couldn't save: ${res.error}. Your changes are still here.`, "err");
+              return;
+            }
             setDirty(false);
             toast(success);
             if (resetOnSuccess) form.reset();
           } catch (err) {
-            toast(`Couldn't save: ${(err as Error).message}. Your changes are still here.`, "err");
+            toast(`Couldn't save: ${errText(err)}. Your changes are still here.`, "err");
           }
         });
       }}
