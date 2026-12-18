@@ -148,6 +148,7 @@ export async function saveWeeklyPlan(teamId: string, weekStart: string, form: Fo
       day, focus: str(form, `focus${day}`), notes: str(form, `notes${day}`),
       kind: KINDS.includes(kind) ? kind : undefined,
       opponent: str(form, `opp${day}`) || undefined,
+      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(str(form, `time${day}`)) ? str(form, `time${day}`) : undefined,
       load: str(form, `load${day}`) !== "" && load >= 0 && load <= 3 ? load : undefined,
     };
   });

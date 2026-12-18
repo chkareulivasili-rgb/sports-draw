@@ -11,7 +11,7 @@ export default async function Header() {
         ...(user.academyId ? [{ href: "/drills", label: "Drill library" }] : []),
         { href: "/tournaments", label: "Tournaments" },
         ...(user.role === "admin" ? [{ href: "/academy", label: "Academy" }] : []),
-        { href: "/account", label: "My sports" },
+        { href: "/account", label: "Settings" },
       ]
     : [];
 

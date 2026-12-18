@@ -15,12 +15,14 @@
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/web-push": "^3.6.4",
     "mongodb-memory-server": "^10.1.0",
     "typescript": "^5"
   }

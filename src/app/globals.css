@@ -693,3 +693,12 @@ body:has(.signup) main::before { content: ""; position: absolute; inset: -60px 0
   .signin .su-card { order: 1; margin-top: .5rem; }
   .signin .su-demo { order: 2; margin-top: .75rem; }
 }
+.day-time { display: grid; gap: .15rem; font-size: .72rem; color: var(--muted); }
+.day-time input { width: 100%; }
+
+/* settings: alarms */
+.alarm-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.alarm-row > button, .alarm-row button[type=submit] { flex: none; }
+label.check { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
+label.check input { width: 18px; height: 18px; flex: none; accent-color: var(--primary); }
+.section-title { margin: 2rem 0 .25rem; }

@@ -7,7 +7,7 @@ import { H, W } from "./diagram-types";
 import Icon from "./Icon";
 
 type PracticeLite = { _id: unknown; date: Date; startTime: string; endTime: string; location: string; blocks: { title: string }[] };
-type Day = { day?: number | null; focus?: string | null; notes?: string | null; kind?: string | null; opponent?: string | null; load?: number | null };
+type Day = { day?: number | null; focus?: string | null; notes?: string | null; kind?: string | null; opponent?: string | null; time?: string | null; load?: number | null };
 export type GameEvent = { date: string; kind: string; opponent?: string | null };
 
 const LOAD = ["Off", "Low", "Medium", "High"];
@@ -144,6 +144,7 @@ export function WeekGrid({
                     </div>
                     <label className="sr-only" htmlFor={`opp${i}`}>{name} opponent or venue</label>
                     <input id={`opp${i}`} name={`opp${i}`} defaultValue={d?.opponent ?? ""} placeholder="Opponent (game days)" />
+                    <label className="day-time"><span>Start time (game days)</span><input type="time" name={`time${i}`} defaultValue={d?.time ?? ""} /></label>
                     <label className="sr-only" htmlFor={`focus${i}`}>{name} focus</label>
                     <input id={`focus${i}`} name={`focus${i}`} defaultValue={d?.focus ?? ""} placeholder="Focus of the day" />
                     <label className="sr-only" htmlFor={`notes${i}`}>{name} notes</label>
@@ -158,6 +159,7 @@ export function WeekGrid({
                       </div>
                     )}
                     {game && d?.opponent && <div className="vs">{vsWord(kind)} <b>{d.opponent}</b></div>}
+                    {game && d?.time && <div className="s-time num">Starts {d.time}</div>}
                     {d?.focus && <div className="s-focus">{d.focus}</div>}
                     {d?.notes && <div className="s-note">{d.notes}</div>}
                   </>

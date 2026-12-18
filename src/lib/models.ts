@@ -14,6 +14,8 @@ const userSchema = new Schema(
     // Sport keys from lib/sports.ts chosen at sign-up; the app shows only these sports. Empty = all.
     sports: { type: [String], default: [] },
     verifySentAt: Date,
+    // Email alarms before games (4 h) and practices (2 h). Push alarms are on per device (PushSub).
+    emailAlarms: { type: Boolean, default: true },
     googleId: String,
   },
   { timestamps: true },
@@ -104,8 +106,8 @@ const weeklyPlanSchema = new Schema({
   teamId: { type: ObjectId, ref: "Team", required: true },
   weekStart: { type: String, required: true }, // YYYY-MM-DD (Monday)
   days: {
-    // kind: training | game | tournament | recovery | fitness | video | shootaround | off; load 0–3 (unset = suggested)
-    type: [new Schema({ day: Number, focus: String, notes: String, kind: String, opponent: String, load: Number }, { _id: false })],
+    // time: HH:MM start on game days (drives the 4-hour alarm). kind: training | game | tournament | recovery | fitness | video | shootaround | off; load 0–3 (unset = suggested)
+    type: [new Schema({ day: Number, focus: String, notes: String, kind: String, opponent: String, time: String, load: Number }, { _id: false })],
     default: [],
   },
   publishedAt: Date,
@@ -165,6 +167,19 @@ const tournamentSchema = new Schema(
   { timestamps: true },
 );
 
+// One browser or phone that allowed push alarms.
+const pushSubSchema = new Schema({
+  userId: { type: ObjectId, ref: "User", required: true, index: true },
+  endpoint: { type: String, required: true, unique: true },
+  keys: { p256dh: String, auth: String },
+});
+
+// One alarm already sent, so each event alarms once even if the runner overlaps.
+const reminderSchema = new Schema({
+  key: { type: String, required: true, unique: true },
+  sentAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 * 14 },
+});
+
 function getModel<T extends Schema>(name: string, schema: T) {
   return (models[name] as Model<InferSchemaType<T>>) || model(name, schema);
 }
@@ -180,5 +195,8 @@ export const WeeklyPlan = getModel("WeeklyPlan", weeklyPlanSchema);
 export const MonthlyPlan = getModel("MonthlyPlan", monthlyPlanSchema);
 export const YearlyProgram = getModel("YearlyProgram", yearlyProgramSchema);
 export const Tournament = getModel("Tournament", tournamentSchema);
+
+export const PushSub = getModel("PushSub", pushSubSchema);
+export const Reminder = getModel("Reminder", reminderSchema);
 
 export const Types = mongoose.Types;

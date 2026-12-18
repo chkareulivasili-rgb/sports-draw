@@ -317,6 +317,7 @@ export async function seedDemoData() {
         days: week.map(([k, focus], day) => ({
           day, kind: k, focus,
           opponent: k === "game" || k === "tournament" ? opponents[w + 1] : undefined,
+          time: k === "game" ? "18:00" : k === "tournament" ? "10:00" : undefined,
           notes: k === "off" ? "" : k === "game" ? (t === u14 ? "Arrive 45 min before tip-off" : "Arrive 45 min before kick-off") : kind === "kids" ? "Bring water" : "Arrive 15 min early to warm up",
         })),
         publishedAt: new Date(),
