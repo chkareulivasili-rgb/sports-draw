@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import {
-  addPlayer, createPractice, removePlayer, saveMonthlyPlan, saveWeeklyPlan, saveYearlyProgram, setShareLink,
+  addPlayer, createPractice, renameTeam, removePlayer, saveMonthlyPlan, saveWeeklyPlan, saveYearlyProgram, setShareLink,
 } from "@/actions/team";
 import { ActionForm, ConfirmButton, SubmitButton } from "@/components/forms";
 import Icon, { type IconName } from "@/components/Icon";
@@ -57,6 +57,17 @@ export default async function TeamPage({
           </h1>
           <div className="muted">{team.sport}{team.season ? ` · Season ${team.season}` : ""} · {players.length} players{!canEdit && " · view only"}</div>
         </div>
+        {canEdit && (
+          // Keyed on the name so it closes again once the new name is saved.
+          <details key={team.name} className="rename">
+            <summary className="btn secondary sm"><Icon name="pencil" size={14} /> Rename team</summary>
+            <ActionForm action={renameTeam.bind(null, id)} success="Team renamed" className="rename-form">
+              <label className="sr-only" htmlFor="team-name">Team name</label>
+              <input id="team-name" name="name" defaultValue={team.name} required maxLength={60} />
+              <SubmitButton pending="Saving…">Save</SubmitButton>
+            </ActionForm>
+          </details>
+        )}
       </div>
       <nav className="tabs" aria-label="Team sections">
         {tabs.map(([t, label, icon]) => (

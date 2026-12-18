@@ -11,7 +11,7 @@ import { Academy, Player, Practice, Team } from "@/lib/models";
 const THEME_LABEL = { kids: "Kids", adults: "Adults", neutral: "Mixed ages" } as const;
 const startOfToday = () => new Date(new Date().setHours(0, 0, 0, 0));
 
-/** "U10 Lions" → "U10", "Senior Squad" → "SS". */
+/** "U10 Tigers" → "U10", "Team 1" → "T1", "Senior Squad" → "SS". */
 function badge(name: string) {
   return name.match(/\bU\d{1,2}\b/i)?.[0].toUpperCase() ?? name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 }
@@ -86,7 +86,7 @@ export default async function Dashboard() {
         <details className="card section create">
           <summary><Icon name="plus" size={16} /> Create a team</summary>
           <form action={createTeam} className="grid4">
-            <label className="fld"><span>Team name</span><input name="name" required placeholder="U12 Tigers" /></label>
+            <label className="fld"><span>Team name</span><input name="name" required maxLength={60} placeholder="Any name, e.g. Team 1" /></label>
             <label className="fld"><span>Sport</span><input name="sport" placeholder="Football" /></label>
             <label className="fld"><span>Season</span><input name="season" placeholder="2026/27" /></label>
             <label className="fld"><span>Team color</span><input name="color" type="color" defaultValue="#2b7a4b" /></label>

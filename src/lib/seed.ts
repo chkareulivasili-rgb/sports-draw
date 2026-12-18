@@ -7,7 +7,7 @@
  *   admin@demo.test   – Nino, admin of Tbilisi Stars Academy (coaches U10 + Seniors)
  *   coach@demo.test   – Giorgi, coach at Tbilisi Stars (U14 + U17/U19)
  *   parent@demo.test  – Tamar, parent of Luka (U10) and Mariam (U14)
- *   player@demo.test  – Davit, adult player in the Senior Squad
+ *   player@demo.test  – Davit, adult player in Team 4
  *   batumi@demo.test  – Levan, admin of Batumi United (other academy)
  */
 import { hashPassword } from "./auth";
@@ -216,15 +216,15 @@ export async function seedDemoData() {
   const mkTeam = (academyId: unknown, name: string, color: string, coachIds: unknown[], share?: string, sport = "Football") =>
     Team.create({ academyId, name, sport, season, color, coachIds, shareToken: share });
 
-  const u10 = await mkTeam(stars._id, "U10 Lions", "#65a30d", [admin._id], "demo-u10-lions");
-  const u14 = await mkTeam(stars._id, "U14 Eagles", "#4d7c0f", [coach._id], undefined, "Basketball");
-  const mixed = await mkTeam(stars._id, "U17/U19 Wolves", "#7048e8", [coach._id], undefined, "Volleyball");
-  const seniors = await mkTeam(stars._id, "Senior Squad", "#b91c1c", [admin._id], "demo-seniors");
+  const u10 = await mkTeam(stars._id, "Team 1", "#65a30d", [admin._id], "demo-u10-lions");
+  const u14 = await mkTeam(stars._id, "Team 2", "#4d7c0f", [coach._id], undefined, "Basketball");
+  const mixed = await mkTeam(stars._id, "Team 3", "#7048e8", [coach._id], undefined, "Volleyball");
+  const seniors = await mkTeam(stars._id, "Team 4", "#b91c1c", [admin._id], "demo-seniors");
   const batumiTeams = await Promise.all([
-    mkTeam(batumiAc._id, "Batumi U10 Dolphins", "#1098ad", [batumi._id]),
-    mkTeam(batumiAc._id, "Batumi U14 Waves", "#0c8599", [batumi._id]),
-    mkTeam(batumiAc._id, "Batumi Seniors", "#0b7285", [batumi._id]),
-    mkTeam(batumiAc._id, "Batumi Veterans", "#495057", [batumi._id]),
+    mkTeam(batumiAc._id, "Team 5", "#1098ad", [batumi._id]),
+    mkTeam(batumiAc._id, "Team 6", "#0c8599", [batumi._id]),
+    mkTeam(batumiAc._id, "Team 7", "#0b7285", [batumi._id]),
+    mkTeam(batumiAc._id, "Team 8", "#495057", [batumi._id]),
   ]);
 
   // Players
@@ -303,10 +303,10 @@ export async function seedDemoData() {
   // Weekly + monthly plans: each sport gets its own game-week shape. [kind, focus] per day, Mon–Sun.
   type W = [string, string][];
   const WEEKS: [unknown, W, string[]][] = [
-    [u10, [["training", "Ball mastery"], ["off", ""], ["training", "Passing games"], ["off", ""], ["training", "Small-sided games"], ["game", "Have fun, play as a team"], ["off", ""]], ["Batumi U10 Dolphins", "Rustavi Kids", "Kutaisi Juniors"]],
-    [u14, [["training", "Ball handling + layups"], ["fitness", "Footwork & core"], ["training", "Pick and roll"], ["video", "Review last game"], ["shootaround", "Free throws"], ["game", "Press break"], ["off", ""]], ["Batumi Waves", "Gori Hoops", "Telavi U14"]],
+    [u10, [["training", "Ball mastery"], ["off", ""], ["training", "Passing games"], ["off", ""], ["training", "Small-sided games"], ["game", "Have fun, play as a team"], ["off", ""]], ["Team 5", "Team 6", "Team 7"]],
+    [u14, [["training", "Ball handling + layups"], ["fitness", "Footwork & core"], ["training", "Pick and roll"], ["video", "Review last game"], ["shootaround", "Free throws"], ["game", "Press break"], ["off", ""]], ["Team 6", "Team 8", "Team 5"]],
     [mixed, [["training", "Serve receive"], ["fitness", "Jump & strength"], ["training", "Setter tempo"], ["off", ""], ["training", "Block timing"], ["tournament", "Regional tournament"], ["tournament", "Regional tournament"]], ["Regional cup", "Regional cup", "League round"]],
-    [seniors, [["recovery", "Recovery + mobility"], ["off", ""], ["training", "Possession & pressing"], ["training", "Transitions"], ["training", "Set pieces + finishing"], ["game", "Win at home"], ["off", ""]], ["Dinamo B", "Batumi Seniors", "Torpedo Reserves"]],
+    [seniors, [["recovery", "Recovery + mobility"], ["off", ""], ["training", "Possession & pressing"], ["training", "Transitions"], ["training", "Set pieces + finishing"], ["game", "Win at home"], ["off", ""]], ["Team 8", "Team 7", "Team 6"]],
   ];
   for (const [t, week, opponents] of WEEKS as [typeof u10, W, string[]][]) {
     const kind = t === u10 || t === u14 ? "kids" : "adults";

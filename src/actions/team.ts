@@ -20,7 +20,7 @@ const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
 export async function createTeam(form: FormData) {
   const user = await requireStaff();
   await dbConnect();
-  const name = str(form, "name");
+  const name = str(form, "name").slice(0, 60);
   if (!name) return;
   const team = await Team.create({
     academyId: user.academyId,
@@ -31,6 +31,16 @@ export async function createTeam(form: FormData) {
     coachIds: [user.id],
   });
   redirect(`/teams/${team._id}`);
+}
+
+/** Coaches name their teams however they like. */
+export async function renameTeam(teamId: string, form: FormData) {
+  await requireTeamEdit(teamId);
+  const name = str(form, "name").slice(0, 60);
+  if (!name) return { error: "Enter a team name" };
+  await Team.updateOne({ _id: teamId }, { $set: { name } });
+  revalidatePath(`/teams/${teamId}`);
+  revalidatePath("/dashboard");
 }
 
 export async function addPlayer(teamId: string, form: FormData) {
