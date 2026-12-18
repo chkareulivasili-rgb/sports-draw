@@ -97,7 +97,7 @@ export default async function Dashboard() {
               ) : <input name="sport" placeholder="Football" />}
             </label>
             <label className="fld"><span>Season</span><input name="season" placeholder="2026/27" /></label>
-            <label className="fld"><span>Team color</span><input name="color" type="color" defaultValue="#2b7a4b" /></label>
+            <label className="fld"><span>Team color</span><input name="color" type="color" defaultValue="#2563eb" /></label>
             <div className="end"><SubmitButton pending="Creating…">Create team</SubmitButton></div>
           </form>
         </details>

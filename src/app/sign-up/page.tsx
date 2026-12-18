@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { signUp } from "@/actions/auth";
 import AuthForm from "@/components/AuthForm";
 import Icon from "@/components/Icon";
 import SportPicker, { SportPreview } from "@/components/SportPicker";
+import { getCurrentUser } from "@/lib/auth";
 
 const POINTS = [
   "Only your sports: their courts, drills and schedules",
@@ -10,7 +12,8 @@ const POINTS = [
   "Parents and players see their own schedule",
 ];
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  if (await getCurrentUser()) redirect("/dashboard");
   return (
     <div className="signup">
       <div className="su-intro">
