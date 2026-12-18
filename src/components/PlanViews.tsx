@@ -101,9 +101,9 @@ function SportBanner({ sp, days, tags, practices, start }: { sp: SportProfile; d
 }
 
 export function WeekGrid({
-  weekStart, days, practices, teamId, edit, sport, link = true,
+  weekStart, days, practices, teamId, edit, sport, link = true, coach = false,
 }: {
-  weekStart: string; days: Day[]; practices: PracticeLite[]; teamId: string; edit: boolean; sport: SportProfile; link?: boolean;
+  weekStart: string; days: Day[]; practices: PracticeLite[]; teamId: string; edit: boolean; sport: SportProfile; link?: boolean; coach?: boolean;
 }) {
   const start = parseYmd(weekStart);
   const today = ymd(new Date());
@@ -144,7 +144,7 @@ export function WeekGrid({
                     </div>
                     <label className="sr-only" htmlFor={`opp${i}`}>{name} opponent or venue</label>
                     <input id={`opp${i}`} name={`opp${i}`} defaultValue={d?.opponent ?? ""} placeholder="Opponent (game days)" />
-                    <label className="day-time"><span>Start time (game days)</span><input type="time" name={`time${i}`} defaultValue={d?.time ?? ""} /></label>
+                    <label className="day-time"><span>Start time (game days, alarm 4 h before)</span><input type="time" name={`time${i}`} defaultValue={d?.time ?? ""} /></label>
                     <label className="sr-only" htmlFor={`focus${i}`}>{name} focus</label>
                     <input id={`focus${i}`} name={`focus${i}`} defaultValue={d?.focus ?? ""} placeholder="Focus of the day" />
                     <label className="sr-only" htmlFor={`notes${i}`}>{name} notes</label>
@@ -160,6 +160,7 @@ export function WeekGrid({
                     )}
                     {game && d?.opponent && <div className="vs">{vsWord(kind)} <b>{d.opponent}</b></div>}
                     {game && d?.time && <div className="s-time num">Starts {d.time}</div>}
+                    {game && !d?.time && coach && <span className="no-time" title="Add a start time in Edit week so players and parents get the 4-hour alarm">No start time · no alarm</span>}
                     {d?.focus && <div className="s-focus">{d.focus}</div>}
                     {d?.notes && <div className="s-note">{d.notes}</div>}
                   </>

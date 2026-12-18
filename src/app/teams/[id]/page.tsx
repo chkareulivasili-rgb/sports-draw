@@ -231,7 +231,7 @@ async function WeeklyTab({ teamId, canEdit, editing, week, audience, sport }: { 
     Practice.find({ teamId, date: { $gte: start, $lt: addDays(start, 7) } }).lean(),
   ]);
   const nav = (n: number) => `/teams/${teamId}?tab=weekly&week=${ymd(addDays(start, 7 * n))}`;
-  const grid = <WeekGrid weekStart={weekStart} days={plan?.days ?? []} practices={practices} teamId={teamId} edit={editing} sport={sport} />;
+  const grid = <WeekGrid weekStart={weekStart} days={plan?.days ?? []} practices={practices} teamId={teamId} edit={editing} sport={sport} coach={canEdit} />;
   const here = `/teams/${teamId}?tab=weekly&week=${weekStart}`;
   return (
     <>

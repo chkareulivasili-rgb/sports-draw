@@ -1,4 +1,5 @@
 import "server-only";
+import { viewerTeamIds } from "./access";
 import { addDays, mondayOf, parseYmd, ymd } from "./dates";
 import { dbConnect } from "./db";
 import { sendEmail, siteUrl } from "./email";
@@ -21,11 +22,14 @@ export function at(day: Date, hhmm: string) {
 export const isDue = (start: Date, leadH: number, now: Date) =>
   now.getTime() >= start.getTime() - leadH * 3600_000 && now < start;
 
-/** Practices and game days starting within the next 4 hours. */
-async function upcoming(now: Date): Promise<Event[]> {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const practices = await Practice.find({ date: { $gte: addDays(today, -1), $lte: addDays(today, 1) } }).lean();
-  const plans = await WeeklyPlan.find({ weekStart: { $in: [ymd(mondayOf(addDays(today, -1))), ymd(mondayOf(addDays(today, 1)))] }, publishedAt: { $ne: null } }).lean();
+/** Practices and game days starting between `from` and `to`, optionally only for some teams. */
+async function events(from: Date, to: Date, teamIds?: string[]): Promise<Event[]> {
+  const team = teamIds ? { teamId: { $in: teamIds } } : {};
+  const day0 = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  const weeks: string[] = [];
+  for (let w = mondayOf(day0); w <= to; w = addDays(w, 7)) weeks.push(ymd(w));
+  const practices = await Practice.find({ ...team, date: { $gte: day0, $lte: to } }).lean();
+  const plans = await WeeklyPlan.find({ ...team, weekStart: { $in: weeks }, publishedAt: { $ne: null } }).lean();
   const teams = new Map((await Team.find({ _id: { $in: [...practices.map((p) => p.teamId), ...plans.map((p) => p.teamId)] } }).lean()).map((t) => [String(t._id), t]));
   const events: Event[] = [];
   for (const p of practices) {
@@ -55,7 +59,15 @@ async function upcoming(now: Date): Promise<Event[]> {
       });
     }
   }
-  return events.filter((e) => isDue(e.start, e.lead, now));
+  return events.filter((e) => e.start >= from && e.start <= to).sort((x, y) => +x.start - +y.start);
+}
+
+/** The next alarms a player or parent will get, for the Settings page. */
+export async function nextAlarms(userId: string, days = 7) {
+  await dbConnect();
+  const now = new Date();
+  const list = await events(now, addDays(now, days), [...(await viewerTeamIds(userId))]);
+  return list.map((e) => ({ title: e.title, start: e.start, alarmAt: new Date(+e.start - e.lead * 3600_000), path: e.path, game: e.key.startsWith("game") }));
 }
 
 /** Players and parents of the team who have an account. */
@@ -69,23 +81,40 @@ async function recipients(teamId: string) {
 export async function runReminders(now = new Date()) {
   await dbConnect();
   let sent = 0;
-  for (const e of await upcoming(now)) {
+  for (const e of (await events(now, new Date(+now + GAME_LEAD_H * 3600_000))).filter((e) => isDue(e.start, e.lead, now))) {
     // Claim the event first: a second runner hits the unique key and skips it.
     try { await Reminder.create({ key: e.key }); } catch { continue; }
-    const url = siteUrl() + e.path;
+    const url = siteUrl() + e.path, when = timeLeft(+e.start - +now);
     for (const u of await recipients(e.teamId)) {
-      await sendPush(String(u._id), { title: e.title, body: e.body, url }).catch((err) => console.error("push", err));
+      await sendPush(String(u._id), { title: `${when}: ${e.title}`, body: e.body, url }).catch((err) => console.error("push", err));
       if (u.emailAlarms !== false) {
-        await sendEmail({
-          to: u.email, subject: e.title,
-          text: `Hi ${u.name},\n\n${e.body}\n\nOpen the plan: ${url}\n\nTurn alarms off in Sports Draw under Alarms.`,
-          html: `<p>Hi ${esc(u.name)},</p><p><b>${esc(e.body)}</b></p><p><a href="${url}">Open the plan</a></p><p style="color:#666">Turn alarms off in Sports Draw under Alarms.</p>`,
-        }).catch((err) => console.error("alarm email", err));
+        await sendEmail(alarmEmail(u, e, url, when)).catch((err) => console.error("alarm email", err));
       }
       sent++;
     }
   }
   return sent;
+}
+
+/** "In 4 hours", "In 1 h 50 min": rounded to 5 minutes so a late runner still tells the truth. */
+export function timeLeft(ms: number) {
+  const m = Math.max(5, Math.round(ms / 300_000) * 5), h = Math.floor(m / 60), r = m % 60;
+  return !h ? `In ${r} min` : !r ? `In ${h} hour${h > 1 ? "s" : ""}` : `In ${h} h ${r} min`;
+}
+
+/** Alarm email: a dark header with the countdown, the event, and one button. */
+export function alarmEmail(u: { email: string; name: string }, e: { title: string; body: string }, url: string, when: string) {
+  return {
+    to: u.email, subject: `${when}: ${e.title}`,
+    text: `Hi ${u.name},\n\n${when}: ${e.body}\n\nOpen the plan: ${url}\n\nTurn alarms off in Sports Draw under Settings.`,
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;background:#f5f7fa;padding:24px">
+<div style="max-width:480px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0">
+<div style="background:#0f172a;color:#fff;padding:20px 24px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;font-weight:700">${when}</div>
+<div style="font-size:20px;font-weight:700;margin-top:6px">${esc(e.title)}</div></div>
+<div style="padding:20px 24px;color:#0f172a;font-size:15px;line-height:1.5"><p style="margin:0 0 6px">Hi ${esc(u.name)},</p><p style="margin:0 0 18px">${esc(e.body)}</p>
+<a href="${url}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">Open the plan</a>
+<p style="margin:20px 0 0;color:#64748b;font-size:12px">Turn alarms off in Sports Draw under Settings.</p></div></div></div>`,
+  };
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

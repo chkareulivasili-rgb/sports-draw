@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AlarmNudge from "@/components/AlarmNudge";
 import { createTeam } from "@/actions/team";
 import { SubmitButton } from "@/components/forms";
 import Icon from "@/components/Icon";
@@ -117,6 +118,7 @@ export default async function Dashboard() {
   return (
     <>
       <div className="page-head"><div><h1>Hi, {user.name.split(" ")[0]}</h1><div className="muted">Upcoming practices for {players.length === 1 ? "your team" : "each of your players"}.</div></div></div>
+      {players.length > 0 && <AlarmNudge />}
       {players.length === 0 ? (
         <div className="card empty">
           <p>No teams yet. Ask your coach to add <b>{user.email}</b> to your or your child's player profile.</p>

@@ -2,7 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { PushSub, User } from "@/lib/models";
+import { sendEmail, siteUrl } from "@/lib/email";
 import { sendPush } from "@/lib/push";
+import { alarmEmail, PRACTICE_LEAD_H } from "@/lib/reminders";
 
 type Sub = { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
 
@@ -27,4 +29,14 @@ export async function saveEmailAlarms(form: FormData) {
   const user = await requireUser();
   await User.updateOne({ _id: user.id }, { $set: { emailAlarms: form.get("emailAlarms") === "on" } });
   revalidatePath("/account");
+}
+
+/** Sends one sample alarm to the current user on every channel they have on. */
+export async function sendTestAlarm() {
+  const user = await requireUser();
+  const u = await User.findById(user.id).lean();
+  if (!u) return { error: "No account" };
+  const e = { title: "Test alarm · Sports Draw", body: "This is how game and practice alarms look." };
+  await sendPush(user.id, { title: `In ${PRACTICE_LEAD_H} hours: ${e.title}`, body: e.body, url: "/account" });
+  if (u.emailAlarms !== false) await sendEmail(alarmEmail(u, e, `${siteUrl()}/account`, `In ${PRACTICE_LEAD_H} hours`));
 }

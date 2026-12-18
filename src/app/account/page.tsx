@@ -1,18 +1,25 @@
 import { saveSports } from "@/actions/auth";
-import { saveEmailAlarms } from "@/actions/alarms";
+import { saveEmailAlarms, sendTestAlarm } from "@/actions/alarms";
+import Link from "next/link";
+import Icon from "@/components/Icon";
+import { relDay } from "@/lib/dates";
 import PushToggle from "@/components/AlarmSettings";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import SportPicker from "@/components/SportPicker";
 import { requireUser } from "@/lib/auth";
 import { User } from "@/lib/models";
 import { vapidKeys } from "@/lib/push";
-import { GAME_LEAD_H, PRACTICE_LEAD_H } from "@/lib/reminders";
+import { GAME_LEAD_H, nextAlarms, PRACTICE_LEAD_H } from "@/lib/reminders";
+
+const hm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
 export const metadata = { title: "Settings – Sports Draw" };
 
 export default async function AccountPage() {
   const user = await requireUser();
   const emailAlarms = (await User.findById(user.id, { emailAlarms: 1 }).lean())?.emailAlarms !== false;
+  const alarms = user.role ? [] : (await nextAlarms(user.id)).slice(0, 6);
+  const now = Date.now();
   return (
     <div className="narrow">
       <div className="page-head">
@@ -37,6 +44,31 @@ export default async function AccountPage() {
             <span><b>Email alarms</b><span className="muted small"> to {user.email}</span></span>
           </label>
           <SubmitButton className="secondary">Save</SubmitButton>
+        </ActionForm>
+        {user.role ? (
+          <p className="muted small">Coaches don't get alarms. Your players and their parents do, for every practice and every game day with a start time.</p>
+        ) : (
+          <div>
+            <h3 className="alarm-h">Next 7 days</h3>
+            {alarms.length === 0 ? (
+              <p className="muted small">No games or practices coming up.</p>
+            ) : (
+              <ul className="alarm-list">
+                {alarms.map((a) => (
+                  <li key={a.path + +a.start} className={a.game ? "is-game" : ""}>
+                    <Icon name={a.game ? "trophy" : "whistle"} size={16} />
+                    <Link href={a.path}>{a.title}</Link>
+                    <span className="muted small num">
+                      {+a.alarmAt <= now ? "Alarm sent" : `Alarm: ${relDay(a.alarmAt)} ${hm(a.alarmAt)}`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        <ActionForm action={sendTestAlarm} success="Test alarm sent" className="alarm-test">
+          <SubmitButton className="secondary" pending="Sending…">Send me a test alarm</SubmitButton>
         </ActionForm>
       </section>
 
