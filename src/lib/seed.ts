@@ -216,10 +216,10 @@ export async function seedDemoData() {
   const mkTeam = (academyId: unknown, name: string, color: string, coachIds: unknown[], share?: string, sport = "Football") =>
     Team.create({ academyId, name, sport, season, color, coachIds, shareToken: share });
 
-  const u10 = await mkTeam(stars._id, "U10 Lions", "#f2711c", [admin._id], "demo-u10-lions");
-  const u14 = await mkTeam(stars._id, "U14 Eagles", "#e8590c", [coach._id], undefined, "Basketball");
+  const u10 = await mkTeam(stars._id, "U10 Lions", "#65a30d", [admin._id], "demo-u10-lions");
+  const u14 = await mkTeam(stars._id, "U14 Eagles", "#4d7c0f", [coach._id], undefined, "Basketball");
   const mixed = await mkTeam(stars._id, "U17/U19 Wolves", "#7048e8", [coach._id], undefined, "Volleyball");
-  const seniors = await mkTeam(stars._id, "Senior Squad", "#2547d0", [admin._id], "demo-seniors");
+  const seniors = await mkTeam(stars._id, "Senior Squad", "#b91c1c", [admin._id], "demo-seniors");
   const batumiTeams = await Promise.all([
     mkTeam(batumiAc._id, "Batumi U10 Dolphins", "#1098ad", [batumi._id]),
     mkTeam(batumiAc._id, "Batumi U14 Waves", "#0c8599", [batumi._id]),
