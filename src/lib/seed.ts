@@ -223,8 +223,8 @@ export async function seedDemoData() {
   const batumiTeams = await Promise.all([
     mkTeam(batumiAc._id, "Batumi U10 Dolphins", "#1098ad", [batumi._id]),
     mkTeam(batumiAc._id, "Batumi U14 Waves", "#0c8599", [batumi._id]),
-    mkTeam(batumiAc._id, "Batumi Seniors", "#0b7285", [batumi._id], undefined, "Rugby"),
-    mkTeam(batumiAc._id, "Batumi Veterans", "#495057", [batumi._id], undefined, "Tennis"),
+    mkTeam(batumiAc._id, "Batumi Seniors", "#0b7285", [batumi._id]),
+    mkTeam(batumiAc._id, "Batumi Veterans", "#495057", [batumi._id]),
   ]);
 
   // Players
@@ -306,8 +306,6 @@ export async function seedDemoData() {
     [u10, [["training", "Ball mastery"], ["off", ""], ["training", "Passing games"], ["off", ""], ["training", "Small-sided games"], ["game", "Have fun, play as a team"], ["off", ""]], ["Batumi U10 Dolphins", "Rustavi Kids", "Kutaisi Juniors"]],
     [u14, [["training", "Ball handling + layups"], ["fitness", "Footwork & core"], ["training", "Pick and roll"], ["video", "Review last game"], ["shootaround", "Free throws"], ["game", "Press break"], ["off", ""]], ["Batumi Waves", "Gori Hoops", "Telavi U14"]],
     [mixed, [["training", "Serve receive"], ["fitness", "Jump & strength"], ["training", "Setter tempo"], ["off", ""], ["training", "Block timing"], ["tournament", "Regional tournament"], ["tournament", "Regional tournament"]], ["Regional cup", "Regional cup", "League round"]],
-    [batumiTeams[2], [["recovery", "Recovery + mobility"], ["fitness", "Weights + speed"], ["training", "Contact + breakdown"], ["off", ""], ["training", "Lineout + team run"], ["game", "Front-foot ball"], ["off", ""]], ["Kutaisi RFC", "Tbilisi Lelos B", "Rustavi RFC"]],
-    [batumiTeams[3], [["training", "Serve + return"], ["off", ""], ["training", "Net play"], ["fitness", "Footwork & mobility"], ["training", "Match play"], ["tournament", "Club doubles"], ["off", ""]], ["Club doubles", "Club doubles", "Veterans open"]],
     [seniors, [["recovery", "Recovery + mobility"], ["off", ""], ["training", "Possession & pressing"], ["training", "Transitions"], ["training", "Set pieces + finishing"], ["game", "Win at home"], ["off", ""]], ["Dinamo B", "Batumi Seniors", "Torpedo Reserves"]],
   ];
   for (const [t, week, opponents] of WEEKS as [typeof u10, W, string[]][]) {
