@@ -36,7 +36,7 @@ const STAGES = {
   vets:   { name: 'Veterans', ages: '35–45 years', text: 'Stay fit, healthy and competitive. More mobility, recovery and injury prevention; fewer high-intensity sessions per week.' },
 };
 
-const SPORTS = ['Football / Soccer', 'Futsal', 'Basketball', 'Volleyball', 'Handball', 'Hockey', 'Tennis', 'Athletics', 'Swimming', 'Other'];
+const SPORTS = ['Football / Soccer', 'Futsal', 'Basketball', 'Volleyball', 'Handball', 'Hockey', 'Athletics', 'Swimming', 'Other'];
 
 const SESSION_TYPES = {
   training:   { label: 'Training', color: '#2e86de' },

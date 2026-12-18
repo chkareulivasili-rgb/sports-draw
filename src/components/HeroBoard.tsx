@@ -9,7 +9,7 @@ import { H, W } from "./diagram-types";
    Positions are pure functions of time, so pausing or reduced motion just freezes t. */
 
 type Pt = [number, number];
-type BallKind = "basketball" | "football" | "tennis" | "volleyball" | "handball";
+type BallKind = "basketball" | "football" | "volleyball" | "handball";
 type Player = { id: string; team: "A" | "B"; at: Pt; label?: string };
 type Move = { kind: "run" | "dribble"; who: string; to: Pt; at: number; dur: number; bend: number };
 type Pass = { kind: "pass"; at: number; dur: number; arc: number; target?: string; to?: Pt };
@@ -39,10 +39,6 @@ const DEMOS: Demo[] = [
     cones: [[760, 560], [860, 560]], start: { holder: "7" },
     acts: [dribble("7", 850, 320, 0, 1.4, 25), run("9", 455, 185, 0.7, 1.5, -60), run("10", 630, 215, 0.9, 1.5, 45), run("d4", 412, 210, 1.3, 1.0, -20),
       run("d5", 668, 232, 1.4, 0.9), pass(2.0, 0.75, "9", 95), run("gk", 468, 92, 2.6, 0.4), shot(565, 36, 2.8, 0.35, 12)] },
-  { sport: "Tennis", title: "Serve and volley", meta: "Main part · 15 min · adults", background: "tennis", ball: "tennis", surface: "hard",
-    players: [p("s", "A", 112, 385, "S"), p("r", "B", 900, 225, "R")], cones: [[672, 212], [672, 292]], start: { holder: "s" },
-    acts: [shot(650, 250, 0.3, 0.6, 60), run("r", 882, 250, 0.4, 0.5, -10), run("s", 390, 340, 0.6, 1.2, 25), pass(0.9, 0.6, "r", 30),
-      pass(1.5, 0.65, "s", 45), shot(830, 430, 2.2, 0.5, 15)] },
   { sport: "Volleyball", title: "Reception to attack", meta: "Main part · 20 min · ages 12+", background: "volleyball", ball: "volleyball", surface: "hard",
     players: [p("b1", "B", 545, 200), p("b2", "B", 545, 320), p("b3", "B", 545, 440),
       p("5", "A", 240, 210, "5"), p("6", "A", 240, 330, "6"), p("1", "A", 240, 450, "1"), p("4", "A", 380, 190, "4"), p("set", "A", 440, 330, "S"), p("2", "A", 430, 450, "2")],
@@ -136,8 +132,6 @@ function Ball({ kind, spin }: { kind: BallKind; spin: number }) {
     case "basketball":
       return <g transform={`rotate(${spin})`}><circle r={12} fill="url(#hb-bb)" stroke="#3b1a07" strokeWidth={1.2} />
         <path d="M-12 0 H12 M0 -12 V12 M-8 -9 Q-3 0 -8 9 M8 -9 Q3 0 8 9" stroke="#3b1a07" strokeWidth={1.2} fill="none" /></g>;
-    case "tennis":
-      return <g transform={`rotate(${spin})`}><circle r={8} fill="url(#hb-tb)" /><path d="M-6 -5 Q0 0 -6 5 M6 -5 Q0 0 6 5" stroke="#fff" strokeWidth={1.4} fill="none" /></g>;
     case "volleyball":
       return <g transform={`rotate(${spin})`}><circle r={12} fill="url(#hb-wb)" stroke="#1d3d7a" strokeWidth={1} />
         <path d="M0 -12 Q-4 0 4 11 M-11 -4 Q0 -2 9 -8 M-10 7 Q0 3 8 9" stroke="#1d4fb8" strokeWidth={3} fill="none" /></g>;
@@ -162,7 +156,6 @@ function Defs() {
       <radialGradient id="hb-A" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#ff6b6b" /><stop offset=".55" stopColor="#d62828" /><stop offset="1" stopColor="#8f1414" /></radialGradient>
       <radialGradient id="hb-B" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#5aa9ff" /><stop offset=".55" stopColor="#1c6fd6" /><stop offset="1" stopColor="#0d3f86" /></radialGradient>
       <radialGradient id="hb-bb" cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#ffa25a" /><stop offset=".6" stopColor="#e2661c" /><stop offset="1" stopColor="#8f3a08" /></radialGradient>
-      <radialGradient id="hb-tb" cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#f4ff9a" /><stop offset=".6" stopColor="#cde632" /><stop offset="1" stopColor="#7f9412" /></radialGradient>
       <radialGradient id="hb-wb" cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#ffffff" /><stop offset=".65" stopColor="#ececec" /><stop offset="1" stopColor="#9c9c9c" /></radialGradient>
     </defs>
   );

@@ -61,10 +61,6 @@ export const SPORTS: SportProfile[] = [
   { key: "handball", name: "Handball", field: "handball", style: "court", accent: "#0b7285", ink: "#0a6577", soft: "#e3f4f7",
     kinds: kinds(["training", "game", "recovery", "fitness", "video", "off"]),
     phases: INDOOR_SEASON, tip: "Throwing load drops on GD-1. Recovery swim or bike on GD+1." },
-  { key: "tennis", name: "Tennis", field: "tennis", style: "racket", accent: "#4d7c0f", ink: "#3f6a0b", soft: "#eef6e1",
-    kinds: kinds(["training", "game", "tournament", "fitness", "recovery", "off"], { training: "Hitting session", game: "Game day" }),
-    phases: [{ from: 1, to: 2, label: "Base training", tone: "pre" }, { from: 3, to: 10, label: "Tournament season", tone: "in" }, { from: 11, to: 12, label: "Off-season", tone: "off" }],
-    tip: "Tournament weeks: short hitting, lots of rest. Build fitness between events." },
   { key: "padel", name: "Padel", field: "padel", style: "racket", accent: "#1d5fa8", ink: "#1a5493", soft: "#e7eff9",
     kinds: kinds(["training", "game", "tournament", "fitness", "recovery", "off"], { training: "Court session" }),
     phases: [{ from: 1, to: 2, label: "Base training", tone: "pre" }, { from: 3, to: 11, label: "Tournament season", tone: "in" }, { from: 12, to: 12, label: "Off-season", tone: "off" }],
@@ -72,10 +68,6 @@ export const SPORTS: SportProfile[] = [
   { key: "pickleball", name: "Pickleball", field: "pickleball", style: "racket", accent: "#1d5fa8", ink: "#1a5493", soft: "#e7eff9",
     kinds: kinds(["training", "game", "tournament", "fitness", "off"], { training: "Drill session" }),
     phases: [{ from: 1, to: 12, label: "Year-round play", tone: "in" }], tip: "Mix drills and open play every week." },
-  { key: "rugby", name: "Rugby", field: "rugby", style: "pitch", accent: "#8a1c2b", ink: "#8a1c2b", soft: "#f8e7ea",
-    kinds: kinds(["training", "game", "recovery", "fitness", "video", "off"], { fitness: "Gym / contact prep" }),
-    phases: [{ from: 7, to: 8, label: "Pre-season", tone: "pre" }, { from: 9, to: 12, label: "Season", tone: "in" }, { from: 1, to: 5, label: "Season", tone: "in" }, { from: 6, to: 6, label: "Off-season", tone: "off" }],
-    tip: "Contact load early in the week. No contact on GD-1." },
   { key: "american-football", name: "American football", field: "american-football", style: "pitch", accent: "#7c2d12", ink: "#7c2d12", soft: "#f8ebe4",
     kinds: kinds(["training", "game", "recovery", "fitness", "video", "off"], { training: "Practice", video: "Film session" }),
     phases: [{ from: 6, to: 7, label: "Summer camp", tone: "pre" }, { from: 8, to: 11, label: "Season", tone: "in" }, { from: 12, to: 1, label: "Playoffs", tone: "in" }, { from: 2, to: 5, label: "Off-season", tone: "off" }],
@@ -123,9 +115,9 @@ const GENERIC: SportProfile = {
 // Free-text team sport → profile. Order matters: more specific words first.
 const MATCH: [RegExp, string][] = [
   [/beach/i, "beach"], [/futsal|indoor soccer/i, "futsal"], [/american|gridiron/i, "american-football"], [/aussie|afl|australian/i, "aussie"],
-  [/gaelic|hurling|camogie/i, "gaelic"], [/rugby/i, "rugby"], [/water ?polo/i, "water-polo"], [/floorball|unihockey/i, "floorball"],
+  [/gaelic|hurling|camogie/i, "gaelic"], [/water ?polo/i, "water-polo"], [/floorball|unihockey/i, "floorball"],
   [/hockey/i, "hockey"], [/lacrosse/i, "lacrosse"], [/basket/i, "basketball"], [/volley/i, "volleyball"], [/handball/i, "handball"],
-  [/padel/i, "padel"], [/pickle/i, "pickleball"], [/tennis/i, "tennis"], [/baseball|softball/i, "baseball"], [/cricket/i, "cricket"],
+  [/padel/i, "padel"], [/pickle/i, "pickleball"], [/baseball|softball/i, "baseball"], [/cricket/i, "cricket"],
   [/netball/i, "netball"], [/football|soccer/i, "football"],
 ];
 

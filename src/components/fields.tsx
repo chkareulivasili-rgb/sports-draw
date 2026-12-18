@@ -82,15 +82,6 @@ export const FIELDS: Field[] = [
         <path d={`M40 95 A190 190 0 0 1 230 ${M - 35} L230 ${M + 35} A190 190 0 0 1 40 545`} {...L} strokeDasharray="14 12" />
         {vline(201, M - 10, M + 10)}<rect x={25} y={M - 35} width={15} height={70} {...L} /></>)}
     </>) },
-  { id: "tennis", sport: "Tennis", label: "Court", draw: () => (
-    <>{fill("#2a4f86")}<rect x={120} y={145} width={760} height={350} fill="#3f6fb5" />
-      <rect x={120} y={145} width={760} height={350} {...L} />
-      <line x1={120} y1={189} x2={880} y2={189} {...L} /><line x1={120} y1={451} x2={880} y2={451} {...L} />
-      {vline(295, 189, 451)}{vline(705, 189, 451)}
-      <line x1={295} y1={M} x2={705} y2={M} {...L} />
-      <line x1={120} y1={M} x2={134} y2={M} {...L} /><line x1={866} y1={M} x2={880} y2={M} {...L} />
-      {net(125, 515)}
-    </>) },
   { id: "padel", sport: "Padel", label: "Court", draw: () => (
     <>{fill("#1d3f6b")}<rect x={180} y={160} width={640} height={320} fill="#2f6db5" />
       <rect x={180} y={160} width={640} height={320} {...L} />
@@ -106,13 +97,6 @@ export const FIELDS: Field[] = [
       {vline(395, 170, 470)}{vline(605, 170, 470)}
       <line x1={170} y1={M} x2={395} y2={M} {...L} /><line x1={605} y1={M} x2={830} y2={M} {...L} />
       {net(155, 485)}
-    </>) },
-  { id: "rugby", sport: "Rugby", label: "Pitch (union / league)", draw: () => (
-    <>{grass()}
-      <rect x={40} y={51} width={920} height={537} {...L} />
-      {both(<>{vline(117, 51, 588)}{vline(286, 51, 588)}{vline(423, 51, 588, { strokeDasharray: "16 14" })}
-        <line x1={47} y1={140} x2={47} y2={500} {...L} strokeDasharray="10 12" />{posts(117, 22)}</>)}
-      {vline(C, 51, 588)}
     </>) },
   { id: "american-football", sport: "American football", label: "Field", draw: () => (
     <>{grass()}
