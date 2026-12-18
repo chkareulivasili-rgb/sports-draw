@@ -160,6 +160,36 @@ const ADULT_YEAR = [
   ["Winter break", ["Recovery & review"], ["Video review", "Mobility"]],
 ] as const;
 
+const BASKETBALL_YEAR = [
+  ["Ball handling", ["Dribble with both hands"], ["Crossover", "Protect the ball"]],
+  ["Layups & finishing", ["Finish with either hand"], ["Layups", "Footwork"]],
+  ["Shooting form", ["Consistent shot"], ["BEEF form", "Free throws"]],
+  ["Man-to-man defense", ["Stay in front"], ["Stance", "Closeouts"]],
+  ["Pick and roll", ["Read the screen"], ["Screening", "Roll timing"]],
+  ["Spring league", ["Compete every game"], ["Teamwork"]],
+  ["Summer camp", ["Skills & conditioning"], ["Agility", "Shooting volume"]],
+  ["Off-season rest", ["Recovery"], ["Free play"]],
+  ["Pre-season: conditioning", ["Game fitness"], ["Sprints", "Defensive slides"]],
+  ["Motion offense", ["Move without the ball"], ["Cuts", "Spacing"]],
+  ["Transition game", ["Run the floor"], ["Outlet pass", "Fast break"]],
+  ["Holiday tournament", ["Apply it in games"], ["Press break", "Fair play"]],
+] as const;
+
+const VOLLEYBALL_YEAR = [
+  ["League: serve receive", ["Pass to target"], ["Platform", "Footwork"]],
+  ["League: attack", ["Hit with variety"], ["Approach", "Tips & rolls"]],
+  ["League: blocking", ["Read the setter"], ["Block timing", "Swing block"]],
+  ["Playoffs", ["Peak for playoffs"], ["Serving pressure", "Side-out"]],
+  ["Beach & fun", ["Ball control outdoors"], ["Pepper", "Beach 2v2"]],
+  ["Off-season strength", ["Jump strength"], ["Plyometrics", "Shoulder care"]],
+  ["Rest", ["Recovery"], ["Mobility"]],
+  ["Pre-season: jump & speed", ["Return to load"], ["Jump training", "Agility"]],
+  ["Pre-season: systems", ["5-1 rotation"], ["Rotations", "Setter tempo"]],
+  ["League: defense", ["Dig hard-driven balls"], ["Digging", "Floor defense"]],
+  ["League: transition", ["Score from defense"], ["Transition attack"]],
+  ["Winter break", ["Recovery & review"], ["Video review", "Mobility"]],
+] as const;
+
 export async function seedDemoData() {
   if (await User.countDocuments()) return;
   uid = 0;
@@ -276,10 +306,12 @@ export async function seedDemoData() {
     [u10, [["training", "Ball mastery"], ["off", ""], ["training", "Passing games"], ["off", ""], ["training", "Small-sided games"], ["game", "Have fun, play as a team"], ["off", ""]], ["Batumi U10 Dolphins", "Rustavi Kids", "Kutaisi Juniors"]],
     [u14, [["training", "Ball handling + layups"], ["fitness", "Footwork & core"], ["training", "Pick and roll"], ["video", "Review last game"], ["shootaround", "Free throws"], ["game", "Press break"], ["off", ""]], ["Batumi Waves", "Gori Hoops", "Telavi U14"]],
     [mixed, [["training", "Serve receive"], ["fitness", "Jump & strength"], ["training", "Setter tempo"], ["off", ""], ["training", "Block timing"], ["tournament", "Regional tournament"], ["tournament", "Regional tournament"]], ["Regional cup", "Regional cup", "League round"]],
+    [batumiTeams[2], [["recovery", "Recovery + mobility"], ["fitness", "Weights + speed"], ["training", "Contact + breakdown"], ["off", ""], ["training", "Lineout + team run"], ["game", "Front-foot ball"], ["off", ""]], ["Kutaisi RFC", "Tbilisi Lelos B", "Rustavi RFC"]],
+    [batumiTeams[3], [["training", "Serve + return"], ["off", ""], ["training", "Net play"], ["fitness", "Footwork & mobility"], ["training", "Match play"], ["tournament", "Club doubles"], ["off", ""]], ["Club doubles", "Club doubles", "Veterans open"]],
     [seniors, [["recovery", "Recovery + mobility"], ["off", ""], ["training", "Possession & pressing"], ["training", "Transitions"], ["training", "Set pieces + finishing"], ["game", "Win at home"], ["off", ""]], ["Dinamo B", "Batumi Seniors", "Torpedo Reserves"]],
   ];
   for (const [t, week, opponents] of WEEKS as [typeof u10, W, string[]][]) {
-    const kind = t === seniors || t === mixed ? "adults" : "kids";
+    const kind = t === u10 || t === u14 ? "kids" : "adults";
     for (const w of [-1, 0, 1]) {
       await WeeklyPlan.create({
         teamId: t._id,
@@ -287,7 +319,7 @@ export async function seedDemoData() {
         days: week.map(([k, focus], day) => ({
           day, kind: k, focus,
           opponent: k === "game" || k === "tournament" ? opponents[w + 1] : undefined,
-          notes: k === "off" ? "" : k === "game" ? "Arrive 45 min before tip-off / kick-off" : kind === "kids" ? "Bring water" : "Arrive 15 min early to warm up",
+          notes: k === "off" ? "" : k === "game" ? (t === u14 ? "Arrive 45 min before tip-off" : "Arrive 45 min before kick-off") : kind === "kids" ? "Bring water" : "Arrive 15 min early to warm up",
         })),
         publishedAt: new Date(),
       });
@@ -298,7 +330,7 @@ export async function seedDemoData() {
       { teamId: t._id, month, focus: kind === "kids" ? "Winter tournament prep" : "Finishing & set pieces", goals: kind === "kids" ? ["Play as a team", "Fair play"] : ["Score 2+ per game", "Clean sheets at home"], notes: "Tournament at the end of the month.", publishedAt: new Date() },
       { teamId: t._id, month: next, focus: kind === "kids" ? "Back to basics" : "Pre-season fitness", goals: ["Fitness tests in week 1"], notes: "" },
     ]);
-    const year = kind === "kids" ? KIDS_YEAR : ADULT_YEAR;
+    const year = t === u14 ? BASKETBALL_YEAR : t === mixed ? VOLLEYBALL_YEAR : kind === "kids" ? KIDS_YEAR : ADULT_YEAR;
     await YearlyProgram.create({
       teamId: t._id,
       season: String(today.getFullYear()),

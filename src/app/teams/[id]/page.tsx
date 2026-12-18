@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import {
   addPlayer, createPractice, removePlayer, saveMonthlyPlan, saveWeeklyPlan, saveYearlyProgram, setShareLink,
@@ -32,7 +33,7 @@ export default async function TeamPage({
   params, searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string; week?: string; month?: string; year?: string }>;
+  searchParams: Promise<{ tab?: string; edit?: string; week?: string; month?: string; year?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -67,9 +68,9 @@ export default async function TeamPage({
 
       {tab === "players" && canEdit && <PlayersTab teamId={id} players={players} />}
       {tab === "practices" && <PracticesTab teamId={id} canEdit={canEdit} />}
-      {tab === "weekly" && <WeeklyTab teamId={id} canEdit={canEdit} week={sp.week} audience={audience} sport={sportProfile(team.sport)} />}
+      {tab === "weekly" && <WeeklyTab teamId={id} canEdit={canEdit} editing={canEdit && sp.edit === "1"} week={sp.week} audience={audience} sport={sportProfile(team.sport)} />}
       {tab === "monthly" && <MonthlyTab teamId={id} canEdit={canEdit} month={sp.month} audience={audience} sport={sportProfile(team.sport)} />}
-      {tab === "yearly" && <YearlyTab teamId={id} canEdit={canEdit} year={sp.year} season={team.season} sport={sportProfile(team.sport)} />}
+      {tab === "yearly" && <YearlyTab teamId={id} canEdit={canEdit} editing={canEdit && sp.edit === "1"} year={sp.year} season={team.season} sport={sportProfile(team.sport)} />}
       {tab === "share" && canEdit && <ShareTab teamId={id} token={team.shareToken} />}
     </div>
   );
@@ -199,18 +200,19 @@ async function PracticesTab({ teamId, canEdit }: { teamId: string; canEdit: bool
   );
 }
 
-function Pager({ prev, next, today, label }: { prev: string; next: string; today?: string; label: string }) {
+function Pager({ prev, next, today, label, action }: { prev: string; next: string; today?: string; label: string; action?: ReactNode }) {
   return (
     <div className="toolbar">
       <Link className="btn secondary sm icon-btn" href={prev} aria-label="Previous"><Icon name="left" size={16} /></Link>
       <strong>{label}</strong>
       <Link className="btn secondary sm icon-btn" href={next} aria-label="Next"><Icon name="right" size={16} /></Link>
       {today && <Link className="btn ghost sm" href={today}>Today</Link>}
+      {action && <span className="push">{action}</span>}
     </div>
   );
 }
 
-async function WeeklyTab({ teamId, canEdit, week, audience, sport }: { teamId: string; canEdit: boolean; week?: string; audience: string; sport: SportProfile }) {
+async function WeeklyTab({ teamId, canEdit, editing, week, audience, sport }: { teamId: string; canEdit: boolean; editing: boolean; week?: string; audience: string; sport: SportProfile }) {
   const start = mondayOf(week ? parseYmd(week) : new Date());
   const weekStart = ymd(start);
   const [plan, practices] = await Promise.all([
@@ -218,11 +220,15 @@ async function WeeklyTab({ teamId, canEdit, week, audience, sport }: { teamId: s
     Practice.find({ teamId, date: { $gte: start, $lt: addDays(start, 7) } }).lean(),
   ]);
   const nav = (n: number) => `/teams/${teamId}?tab=weekly&week=${ymd(addDays(start, 7 * n))}`;
-  const grid = <WeekGrid weekStart={weekStart} days={plan?.days ?? []} practices={practices} teamId={teamId} edit={canEdit} sport={sport} />;
+  const grid = <WeekGrid weekStart={weekStart} days={plan?.days ?? []} practices={practices} teamId={teamId} edit={editing} sport={sport} />;
+  const here = `/teams/${teamId}?tab=weekly&week=${weekStart}`;
   return (
     <>
-      <Pager prev={nav(-1)} next={nav(1)} today={`/teams/${teamId}?tab=weekly`} label={`Week of ${fmtDate(start)}`} />
-      {canEdit ? (
+      <Pager prev={nav(-1)} next={nav(1)} today={`/teams/${teamId}?tab=weekly`} label={`Week of ${fmtDate(start)}`}
+        action={canEdit && (editing
+          ? <Link className="btn secondary sm" href={here}>Done editing</Link>
+          : <Link className="btn sm" href={`${here}&edit=1`}><Icon name="pencil" size={16} /> Edit week</Link>)} />
+      {editing ? (
         <ActionForm key={weekStart} action={saveWeeklyPlan.bind(null, teamId, weekStart)} success="Weekly plan published" guard>
           {grid}
           <div className="savebar">
@@ -231,7 +237,7 @@ async function WeeklyTab({ teamId, canEdit, week, audience, sport }: { teamId: s
           </div>
         </ActionForm>
       ) : (
-        plan ? grid : <div className="card empty">No weekly plan published for this week yet.</div>
+        plan || canEdit ? grid : <div className="card empty">No weekly plan published for this week yet.</div>
       )}
     </>
   );
@@ -280,16 +286,20 @@ async function MonthlyTab({ teamId, canEdit, month, audience, sport }: { teamId:
   );
 }
 
-async function YearlyTab({ teamId, canEdit, year, season, sport }: { teamId: string; canEdit: boolean; year?: string; season?: string | null; sport: SportProfile }) {
+async function YearlyTab({ teamId, canEdit, editing, year, season, sport }: { teamId: string; canEdit: boolean; editing: boolean; year?: string; season?: string | null; sport: SportProfile }) {
   const cal = year && /^\d{4}$/.test(year) ? year : String(new Date().getFullYear());
   const program = await YearlyProgram.findOne({ teamId, season: cal }).lean();
   const nav = (n: number) => `/teams/${teamId}?tab=yearly&year=${Number(cal) + n}`;
-  const view = <YearView months={program?.months.map((m) => ({ month: m.month ?? 0, theme: m.theme, goals: m.goals, keySkills: m.keySkills })) ?? []} edit={canEdit} sport={sport} />;
+  const view = <YearView months={program?.months.map((m) => ({ month: m.month ?? 0, theme: m.theme, goals: m.goals, keySkills: m.keySkills })) ?? []} edit={editing} sport={sport} />;
+  const here = `/teams/${teamId}?tab=yearly&year=${cal}`;
   return (
     <>
-      <Pager prev={nav(-1)} next={nav(1)} label={`Development program · January–December ${cal}`} />
+      <Pager prev={nav(-1)} next={nav(1)} label={`Development program · January–December ${cal}`}
+        action={canEdit && (editing
+          ? <Link className="btn secondary sm" href={here}>Done editing</Link>
+          : <Link className="btn sm" href={`${here}&edit=1`}><Icon name="pencil" size={16} /> Edit program</Link>)} />
       {season && <p className="muted small">Runs on the calendar year. The team's season is {season}, so it spans two programs.</p>}
-      {canEdit ? (
+      {editing ? (
         <ActionForm key={cal} action={saveYearlyProgram.bind(null, teamId, cal)} success="Yearly program saved" guard>
           {view}
           <div className="savebar"><SubmitButton>Save yearly program</SubmitButton></div>

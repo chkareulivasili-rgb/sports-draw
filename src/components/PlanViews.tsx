@@ -11,6 +11,8 @@ type Day = { day?: number | null; focus?: string | null; notes?: string | null; 
 export type GameEvent = { date: string; kind: string; opponent?: string | null };
 
 const LOAD = ["Off", "Low", "Medium", "High"];
+/** A tournament is a place you go to, a game is someone you play. */
+const vsWord = (kind?: string | null) => (kind === "tournament" ? "at" : "vs");
 
 /** CSS variables that colour a schedule in its sport's palette. */
 export const sportVars = (sp: SportProfile) => ({ "--sp": sp.accent, "--sp-ink": sp.ink, "--sp-soft": sp.soft }) as CSSProperties;
@@ -40,13 +42,39 @@ function LoadBars({ value, suggested }: { value: number; suggested: boolean }) {
   );
 }
 
+/** The week's load wave: one point per day (0–3), game days marked, today ringed. */
+function LoadCurve({ loads, games, today }: { loads: number[]; games: number[]; today: number }) {
+  const x = (i: number) => 12 + i * 36, y = (v: number) => 52 - v * 14;
+  const pts = loads.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+  return (
+    <figure className="sb-curve" aria-label={`Load by day: ${loads.map((v, i) => `${DAY_NAMES[i]} ${LOAD[v]}`).join(", ")}`}>
+      <svg viewBox="0 0 240 76" aria-hidden="true">
+        {[1, 2, 3].map((v) => <line key={v} x1="4" x2="236" y1={y(v)} y2={y(v)} className="grid" />)}
+        <polygon points={`${x(0)},${y(0)} ${pts} ${x(6)},${y(0)}`} className="area" />
+        <polyline points={pts} className="line" />
+        {loads.map((v, i) => (
+          <g key={i}>
+            {i === today && <circle cx={x(i)} cy={y(v)} r="7" className="ring" />}
+            <circle cx={x(i)} cy={y(v)} r={games.includes(i) ? 4.5 : 3} className={games.includes(i) ? "dot game" : "dot"} />
+            <text x={x(i)} y="72" className={i === today ? "now" : ""}>{DAY_NAMES[i][0]}</text>
+          </g>
+        ))}
+      </svg>
+      <figcaption>Load by day</figcaption>
+    </figure>
+  );
+}
+
 /** Week header: the sport's own court behind a summary of the week (sessions, game days, load, next game). */
 function SportBanner({ sp, days, tags, practices, start }: { sp: SportProfile; days: (Day | undefined)[]; tags: string[]; practices: number; start: Date }) {
   const games = days.map((d, i) => ({ d, i })).filter(({ d }) => isGame(d?.kind));
   const loads = days.map((d, i) => d?.load ?? suggestedLoad(d?.kind, tags[i]));
   const sum = loads.reduce((a, b) => a + b, 0);
   const weekLoad = sum >= 13 ? 3 : sum >= 7 ? 2 : sum >= 3 ? 1 : 0; // shortcut: fixed thresholds on summed 0–3 day loads
-  const next = games[0];
+  const todayI = DAY_NAMES.findIndex((_, i) => ymd(addDays(start, i)) === ymd(new Date()));
+  const next = games.find((g) => todayI < 0 || g.i >= todayI) ?? games[0];
+  const until = next && todayI >= 0 ? next.i - todayI : null;
+  const countdown = until == null ? null : until === 0 ? "Today" : until === 1 ? "Tomorrow" : until > 1 ? `In ${until} days` : "Played";
   return (
     <div className="sched-banner">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="sb-field"><Field bg={sp.field} /></svg>
@@ -54,11 +82,12 @@ function SportBanner({ sp, days, tags, practices, start }: { sp: SportProfile; d
         <div className="sb-sport">{sp.name} week</div>
         {next ? (
           <div className="sb-next">
-            <span className="sb-label">{kindLabel(sp, next.d?.kind)}</span>
+            <span className="sb-label">{kindLabel(sp, next.d?.kind)}{countdown && <> · {countdown}</>}</span>
             <b>{DAY_NAMES[next.i]} {addDays(start, next.i).getDate()} {MONTH_NAMES[addDays(start, next.i).getMonth()].slice(0, 3)}</b>
-            {next.d?.opponent && <span>vs {next.d.opponent}</span>}
+            {next.d?.opponent && <span>{vsWord(next.d.kind)} {next.d.opponent}</span>}
           </div>
         ) : <div className="sb-next"><span className="sb-label">No game this week</span><b>Development week</b></div>}
+        <LoadCurve loads={loads} games={games.map((g) => g.i)} today={todayI} />
         <dl className="sb-stats">
           <div><dt>Sessions</dt><dd className="num">{practices}</dd></div>
           <div><dt>Game days</dt><dd className="num">{games.length}</dd></div>
@@ -128,7 +157,7 @@ export function WeekGrid({
                         {kind !== "off" && <LoadBars value={load} suggested={d?.load == null} />}
                       </div>
                     )}
-                    {game && d?.opponent && <div className="vs">vs <b>{d.opponent}</b></div>}
+                    {game && d?.opponent && <div className="vs">{vsWord(kind)} <b>{d.opponent}</b></div>}
                     {d?.focus && <div className="s-focus">{d.focus}</div>}
                     {d?.notes && <div className="s-note">{d.notes}</div>}
                   </>
@@ -201,7 +230,7 @@ export function MonthCalendar({ month, practices, teamId, sport, events = [], li
               <div className="agenda-row agenda-game">
                 <b>{relDay(parseYmd(a.e.date))}</b>
                 <span>{kindLabel(sport, a.e.kind)}</span>
-                <span className="muted">{a.e.opponent ? `vs ${a.e.opponent}` : ""}</span>
+                <span className="muted">{a.e.opponent ? `${vsWord(a.e.kind)} ${a.e.opponent}` : ""}</span>
               </div>
             ) : null}
           </li>
