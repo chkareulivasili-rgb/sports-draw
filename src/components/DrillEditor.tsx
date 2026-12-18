@@ -38,6 +38,8 @@ function moveEl(el: El, ox: number, oy: number): El {
 
 export default function DrillEditor(props: {
   id: string; title: string; description: string; tags: string[]; diagram: Diagram; canEdit: boolean;
+  /** Field ids for the user's sports; null shows every field. */
+  fields?: string[] | null;
 }) {
   const [title, setTitle] = useState(props.title);
   const [description, setDescription] = useState(props.description);
@@ -223,7 +225,8 @@ export default function DrillEditor(props: {
             <div className="board-actions">
               <label className="sr-only" htmlFor="bg">Field or court</label>
               <select id="bg" value={diagram.background} onChange={(e) => commit({ ...diagram, background: e.target.value as Background })}>
-                {FIELD_GROUPS.map((g) => (
+                {FIELD_GROUPS.map((g) => ({ ...g, fields: g.fields.filter((f) => !props.fields || props.fields.includes(f.id) || f.id === diagram.background) }))
+                  .filter((g) => g.fields.length).map((g) => (
                   <optgroup key={g.sport} label={g.sport}>
                     {g.fields.map((f) => <option key={f.id} value={f.id}>{g.fields.length > 1 || f.id === "blank" ? f.label : `${g.sport} ${f.label.toLowerCase()}`}</option>)}
                   </optgroup>

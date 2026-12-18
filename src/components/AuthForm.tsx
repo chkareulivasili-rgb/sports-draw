@@ -1,15 +1,16 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 import type { FormState } from "@/actions/auth";
 
 type Field = { name: string; label: string; type?: string; autoComplete?: string };
 
 export default function AuthForm({
-  action, fields, submit,
+  action, fields, submit, children,
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   fields: Field[];
   submit: string;
+  children?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
@@ -20,6 +21,7 @@ export default function AuthForm({
           <input name={f.name} type={f.type ?? "text"} autoComplete={f.autoComplete} required />
         </label>
       ))}
+      {children}
       {state?.error && <p className="error">{state.error}</p>}
       <button type="submit" disabled={pending}>{pending ? "Please wait…" : submit}</button>
     </form>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
 import { Drill } from "@/lib/models";
+import { fieldsOf } from "@/lib/sports";
 import type { Diagram } from "@/components/diagram-types";
 
 export async function createDrill() {
@@ -14,7 +15,7 @@ export async function createDrill() {
     academyId: user.academyId,
     createdBy: user.id,
     title: "New drill",
-    diagram: { background: "full", elements: [] },
+    diagram: { background: user.sports.length ? fieldsOf(user.sports[0])[0] : "full", elements: [] },
   });
   redirect(`/drills/${d._id}`);
 }

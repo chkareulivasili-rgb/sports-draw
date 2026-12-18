@@ -1,9 +1,11 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endSession, getCurrentUser, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth";
 import { dbConnect, isDemoMode } from "@/lib/db";
 import { sendVerifyEmail } from "@/lib/email";
 import { Academy, Membership, User } from "@/lib/models";
+import { cleanSports } from "@/lib/sports";
 
 export type FormState = { error?: string } | undefined;
 
@@ -15,9 +17,11 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const password = str(form, "password");
   if (!name || !email.includes("@")) return { error: "Enter your name and a valid email." };
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
+  const sports = cleanSports(form.getAll("sports").map(String));
+  if (!sports.length) return { error: "Pick at least one sport." };
   await dbConnect();
   if (await User.exists({ email })) return { error: "An account with this email already exists." };
-  const user = await User.create({ name, email, passwordHash: await hashPassword(password) });
+  const user = await User.create({ name, email, sports, passwordHash: await hashPassword(password) });
   await startSession(String(user._id), user.tokenVersion);
   // Invites link only after the email is confirmed, so nobody can claim someone else's address.
   try {
@@ -36,6 +40,14 @@ export async function resendVerification(): Promise<FormState> {
   if (doc?.verifySentAt && Date.now() - +doc.verifySentAt < 60_000) return { error: "wait a minute before asking again" };
   await sendVerifyEmail(user);
   await User.updateOne({ _id: user.id }, { $set: { verifySentAt: new Date() } });
+}
+
+export async function saveSports(form: FormData) {
+  const user = await requireUser();
+  const sports = cleanSports(form.getAll("sports").map(String));
+  if (!sports.length) return { error: "pick at least one sport" };
+  await User.updateOne({ _id: user.id }, { $set: { sports } });
+  revalidatePath("/", "layout");
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {

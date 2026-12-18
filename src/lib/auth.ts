@@ -58,6 +58,7 @@ export type CurrentUser = {
   academyId: string | null;
   role: "admin" | "coach" | null;
   emailVerified: boolean;
+  sports: string[];
 };
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -76,6 +77,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       academyId: m ? String(m.academyId) : null,
       role: (m?.role as CurrentUser["role"]) ?? null,
       emailVerified: !!user.emailVerifiedAt,
+      sports: user.sports ?? [],
     };
   } catch {
     return null;

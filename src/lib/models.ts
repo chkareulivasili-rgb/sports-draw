@@ -11,6 +11,8 @@ const userSchema = new Schema(
     tokenVersion: { type: Number, default: 0 },
     // Set when the user opens the confirmation link. Invites (player, parent, coach) only link to confirmed emails.
     emailVerifiedAt: Date,
+    // Sport keys from lib/sports.ts chosen at sign-up; the app shows only these sports. Empty = all.
+    sports: { type: [String], default: [] },
     verifySentAt: Date,
     googleId: String,
   },

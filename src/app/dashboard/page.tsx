@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
 import { relDay } from "@/lib/dates";
 import { Academy, Player, Practice, Team } from "@/lib/models";
+import { inSports, SPORTS } from "@/lib/sports";
 
 const THEME_LABEL = { kids: "Kids", adults: "Adults", neutral: "Mixed ages" } as const;
 const startOfToday = () => new Date(new Date().setHours(0, 0, 0, 0));
@@ -64,7 +65,8 @@ export default async function Dashboard() {
 
   if (user.academyId) {
     const academy = await Academy.findById(user.academyId).lean();
-    const teams = await teamSummaries({ academyId: user.academyId });
+    // Staff see only teams in their own sports.
+    const teams = (await teamSummaries({ academyId: user.academyId })).filter((t) => inSports(t.sport, user.sports));
     const mine = teams.filter((t) => user.role === "admin" || t.coachIds.includes(user.id));
     const others = teams.filter((t) => !mine.includes(t));
     return (
@@ -87,7 +89,13 @@ export default async function Dashboard() {
           <summary><Icon name="plus" size={16} /> Create a team</summary>
           <form action={createTeam} className="grid4">
             <label className="fld"><span>Team name</span><input name="name" required maxLength={60} placeholder="Any name, e.g. Team 1" /></label>
-            <label className="fld"><span>Sport</span><input name="sport" placeholder="Football" /></label>
+            <label className="fld"><span>Sport</span>
+              {user.sports.length ? (
+                <select name="sport" defaultValue={SPORTS.find((s) => s.key === user.sports[0])?.name}>
+                  {SPORTS.filter((s) => user.sports.includes(s.key)).map((s) => <option key={s.key}>{s.name}</option>)}
+                </select>
+              ) : <input name="sport" placeholder="Football" />}
+            </label>
             <label className="fld"><span>Season</span><input name="season" placeholder="2026/27" /></label>
             <label className="fld"><span>Team color</span><input name="color" type="color" defaultValue="#2b7a4b" /></label>
             <div className="end"><SubmitButton pending="Creating…">Create team</SubmitButton></div>

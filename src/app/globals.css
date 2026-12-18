@@ -281,6 +281,14 @@ details.past .practice-list { opacity: .92; }
 .practice-meta .span4 { grid-column: 1 / -1; }
 fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:disabled select { background: #fafbf9; color: var(--ink); border-color: var(--line); }
+.sport-picker { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sport-picker legend { font-size: .84rem; font-weight: 600; color: var(--muted); margin-bottom: .45rem; padding: 0; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .4rem; }
+.sp-opt { display: flex; align-items: center; gap: .5rem; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: .88rem; font-weight: 600; cursor: pointer; }
+.sp-opt input { accent-color: var(--sp); margin: 0; width: 1.05rem; height: 1.05rem; flex: none; padding: 0; }
+.sp-opt span { flex: 1; text-align: left; line-height: 1.2; }
+.sp-opt:has(input:checked) { border-color: var(--sp); box-shadow: inset 0 0 0 1px var(--sp); }
+.sp-opt:has(input:focus-visible) { outline: 2px solid var(--sp); outline-offset: 2px; }
 .drill { display: grid; grid-template-columns: 36px 1fr 340px; gap: 1rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: .9rem; box-shadow: var(--shadow); }
 .drill-num { width: 36px; height: 36px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 800; font-family: var(--font-display), sans-serif; background: #2b6f40; }
 .phase-warmup .drill-num { background: #995c00; }
@@ -337,6 +345,7 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
 /* ---------- auth ---------- */
 .auth-wrap { display: flex; gap: 1.2rem; justify-content: center; align-items: flex-start; flex-wrap: wrap; padding-top: 2rem; }
 .auth { width: min(420px, 100%); }
+.auth:has(.sport-picker) { width: min(580px, 100%); }
 .demo-btn { width: 100%; justify-content: space-between; }
 
 /* ---------- landing ---------- */

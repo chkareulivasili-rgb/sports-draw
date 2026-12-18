@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
 import { fmtDate } from "@/lib/dates";
 import { Academy, Player, Team, Tournament } from "@/lib/models";
+import { inSports } from "@/lib/sports";
 import { standings } from "@/lib/tournament";
 
 export default async function TournamentPage({
@@ -39,7 +40,8 @@ export default async function TournamentPage({
   const name = (tid: unknown) => teamById.get(String(tid))?.name ?? "?";
   const color = (tid: unknown) => teamById.get(String(tid))?.color ?? "#999";
   const inT = new Set(t.teamIds.map(String));
-  const available = allTeams.filter((x) => !inT.has(String(x._id)));
+  // Only teams in the user's sports can be added.
+  const available = allTeams.filter((x) => !inT.has(String(x._id)) && inSports(x.sport, user.sports));
 
   return (
     <>

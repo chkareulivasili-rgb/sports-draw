@@ -4,6 +4,7 @@ import { isValidObjectId } from "mongoose";
 import DrillEditor from "@/components/DrillEditor";
 import type { Diagram } from "@/components/diagram-types";
 import { requireUser } from "@/lib/auth";
+import { allowedFields } from "@/lib/sports";
 import { dbConnect } from "@/lib/db";
 import { Drill } from "@/lib/models";
 
@@ -33,6 +34,7 @@ export default async function DrillPage({ params }: { params: Promise<{ id: stri
         tags={drill.tags}
         diagram={drill.diagram as unknown as Diagram}
         canEdit={canEdit}
+        fields={allowedFields(user.sports)}
       />
     </>
   );

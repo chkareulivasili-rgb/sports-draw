@@ -152,3 +152,14 @@ export function suggestedLoad(kind: string | null | undefined, tag: string): num
 export function phaseOf(p: SportProfile, month: number) {
   return p.phases.find((ph) => (ph.from <= ph.to ? month >= ph.from && month <= ph.to : month >= ph.from || month <= ph.to));
 }
+
+// ── A user's sports (chosen at sign-up). An empty list means no filter (older and demo accounts).
+const FIELDS_OF: Record<string, string[]> = { football: ["full", "half"], basketball: ["court", "basketball-half"] };
+/** Field and court ids a sport draws on. */
+export const fieldsOf = (key: string) => FIELDS_OF[key] ?? [SPORTS.find((s) => s.key === key)?.field ?? "blank"];
+/** Only real sport keys, in SPORTS order, no duplicates. */
+export const cleanSports = (keys: string[]) => SPORTS.map((s) => s.key).filter((k) => keys.includes(k));
+/** Fields a user may pick from, or null for all. "blank" is always allowed. */
+export const allowedFields = (keys: string[]) => (keys.length ? [...keys.flatMap(fieldsOf), "blank"] : null);
+/** Does a team's free-text sport belong to the user's sports? */
+export const inSports = (teamSport: string | null | undefined, keys: string[]) => !keys.length || keys.includes(sportProfile(teamSport).key);

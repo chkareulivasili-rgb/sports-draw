@@ -4,12 +4,15 @@ import { DiagramView } from "@/components/Diagram";
 import type { Diagram } from "@/components/diagram-types";
 import { requireStaff } from "@/lib/auth";
 import { Drill } from "@/lib/models";
+import { allowedFields } from "@/lib/sports";
 
 export default async function DrillsPage({ searchParams }: { searchParams: Promise<{ q?: string; tag?: string }> }) {
   const user = await requireStaff();
   const { q = "", tag = "" } = await searchParams;
   const filter: Record<string, unknown> = { academyId: user.academyId };
   if (tag) filter.tags = tag;
+  const fields = allowedFields(user.sports);
+  if (fields) filter["diagram.background"] = { $in: fields }; // only drills drawn on the user's sports
   if (q) filter.title = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
   const [drills, allTags] = await Promise.all([
     Drill.find(filter).sort({ updatedAt: -1 }).lean(),
