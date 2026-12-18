@@ -6,6 +6,7 @@ import { sendEmail, siteUrl } from "./email";
 import { Player, Practice, Reminder, Team, User, WeeklyPlan } from "./models";
 import { sendPush } from "./push";
 import { isGame } from "./sports";
+import { gamePath } from "./events";
 
 export const GAME_LEAD_H = 4;
 export const PRACTICE_LEAD_H = 2;
@@ -54,8 +55,8 @@ async function events(from: Date, to: Date, teamIds?: string[]): Promise<Event[]
       events.push({
         key: `game:${pl.teamId}:${start.toISOString()}`, teamId: String(pl.teamId), start, lead: GAME_LEAD_H,
         title: `${what} day · ${team.name}${vs}`,
-        body: `${team.name}${vs} starts at ${d.time}.${d.notes ? ` ${d.notes}` : ""}`,
-        path: `/teams/${pl.teamId}`,
+        body: `${team.name}${vs} starts at ${d.time}${d.place ? ` at ${d.place}` : ""}.${d.notes ? ` ${d.notes}` : ""}`,
+        path: gamePath(pl.teamId, ymd(addDays(parseYmd(pl.weekStart), d.day ?? 0))),
       });
     }
   }

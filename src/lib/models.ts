@@ -109,7 +109,7 @@ const weeklyPlanSchema = new Schema({
   weekStart: { type: String, required: true }, // YYYY-MM-DD (Monday)
   days: {
     // time: HH:MM start on game days (drives the 4-hour alarm). kind: training | game | tournament | recovery | fitness | video | shootaround | off; load 0–3 (unset = suggested)
-    type: [new Schema({ day: Number, focus: String, notes: String, kind: String, opponent: String, time: String, load: Number }, { _id: false })],
+    type: [new Schema({ day: Number, focus: String, notes: String, kind: String, opponent: String, time: String, place: String, load: Number }, { _id: false })],
     default: [],
   },
   publishedAt: Date,
@@ -182,18 +182,19 @@ const reminderSchema = new Schema({
   sentAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 * 14 },
 });
 
-// A parent's or player's reply for one child and one practice.
+// Event keys: "p:<practiceId>" for a practice, "g:<teamId>:<YYYY-MM-DD>" for a game day (lib/events.ts).
+// A parent's or player's reply for one child and one event.
 const rsvpSchema = new Schema({
-  practiceId: { type: ObjectId, ref: "Practice", required: true, index: true },
+  event: { type: String, required: true, index: true },
   playerId: { type: ObjectId, ref: "Player", required: true },
   status: { type: String, enum: ["yes", "no"], required: true },
   by: { type: ObjectId, ref: "User" },
 }, { timestamps: true });
-rsvpSchema.index({ practiceId: 1, playerId: 1 }, { unique: true });
+rsvpSchema.index({ event: 1, playerId: 1 }, { unique: true });
 
-// Carpool for one practice: a parent offering seats, or a child who needs a ride.
+// Carpool for one event: a parent offering seats, or a child who needs a ride.
 const rideSchema = new Schema({
-  practiceId: { type: ObjectId, ref: "Practice", required: true, index: true },
+  event: { type: String, required: true, index: true },
   kind: { type: String, enum: ["offer", "ask"], required: true },
   userId: { type: ObjectId, ref: "User", required: true },
   userName: String,

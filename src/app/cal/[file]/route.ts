@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/email";
 import { Membership, Practice, Team, User, WeeklyPlan } from "@/lib/models";
 import { at } from "@/lib/reminders";
 import { isGame } from "@/lib/sports";
+import { gamePath } from "@/lib/events";
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 const esc = (s: string) => s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
@@ -52,7 +53,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
       if (!isGame(d.kind) || !d.time) continue;
       const day = addDays(parseYmd(pl.weekStart), d.day ?? 0), start = at(day, d.time);
       const vs = d.opponent ? ` ${d.kind === "tournament" ? "at" : "vs"} ${d.opponent}` : "";
-      add(`game-${pl.teamId}-${ymd(day)}`, start, new Date(+start + 2 * 3600_000), `${t.name}${vs} (${d.kind === "tournament" ? "tournament" : "game"})`, "", d.notes || "Game day", `${site}/teams/${pl.teamId}`);
+      add(`game-${pl.teamId}-${ymd(day)}`, start, new Date(+start + 2 * 3600_000), `${t.name}${vs} (${d.kind === "tournament" ? "tournament" : "game"})`, d.place ?? "", d.notes || "Game day", site + gamePath(pl.teamId, ymd(day)));
     }
   }
   const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sports Draw//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Sports Draw", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", ...ev, "END:VCALENDAR"].join("\r\n");

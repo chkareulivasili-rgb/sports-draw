@@ -8,13 +8,13 @@ type Kid = { id: string; name: string };
 type RideV = { id: string; kind: string; mine: boolean; userName: string; from: string; contact: string; seats: number; riders: { playerId: string; name: string }[] };
 
 /** Going / Can't go buttons for one child; pressing the chosen answer again clears it. */
-export function RsvpButtons({ practiceId, kid, status }: { practiceId: string; kid: Kid; status?: string }) {
+export function RsvpButtons({ event, kid, status }: { event: string; kid: Kid; status?: string }) {
   return (
     <div className="rsvp" role="group" aria-label={`Is ${kid.name} coming?`}>
-      <ActionForm action={setRsvp.bind(null, practiceId, kid.id, "yes")} success={status === "yes" ? "Reply cleared" : `${kid.name} is going`}>
+      <ActionForm action={setRsvp.bind(null, event, kid.id, "yes")} success={status === "yes" ? "Reply cleared" : `${kid.name} is going`}>
         <SubmitButton className={`rsvp-yes ${status === "yes" ? "on" : ""}`} pending="…"><Icon name="check" size={14} /> Going</SubmitButton>
       </ActionForm>
-      <ActionForm action={setRsvp.bind(null, practiceId, kid.id, "no")} success={status === "no" ? "Reply cleared" : `Coach knows ${kid.name} can't come`}>
+      <ActionForm action={setRsvp.bind(null, event, kid.id, "no")} success={status === "no" ? "Reply cleared" : `Coach knows ${kid.name} can't come`}>
         <SubmitButton className={`rsvp-no ${status === "no" ? "on" : ""}`} pending="…">Can&apos;t go</SubmitButton>
       </ActionForm>
     </div>
@@ -22,8 +22,8 @@ export function RsvpButtons({ practiceId, kid, status }: { practiceId: string; k
 }
 
 /** Replies, carpool and directions for one practice. Families act; coaches see the summary. */
-export default function FamilyPanel({ practiceId, location, kids, rsvps, rides, coach }: {
-  practiceId: string; location: string; kids: Kid[];
+export default function FamilyPanel({ event, title = "Getting there", location, kids, rsvps, rides, coach }: {
+  event: string; title?: string; location: string; kids: Kid[];
   rsvps: { playerId: string; status: string }[];
   rides: RideV[];
   coach?: { going: string[]; out: string[]; noReply: string[] };
@@ -35,7 +35,7 @@ export default function FamilyPanel({ practiceId, location, kids, rsvps, rides, 
     <section className="card family no-print" id="carpool">
       <div className="family-top">
         <div>
-          <h2>Getting there</h2>
+          <h2>{title}</h2>
           <div className="muted small">{location || "Location to be announced"}</div>
         </div>
         {location && <a className="btn secondary sm" href={mapsLink(location)} target="_blank" rel="noreferrer"><Icon name="pin" size={14} /> Directions</a>}
@@ -44,7 +44,7 @@ export default function FamilyPanel({ practiceId, location, kids, rsvps, rides, 
       {family && kids.map((k) => (
         <div key={k.id} className="family-kid">
           <b>{k.name}</b>
-          <RsvpButtons practiceId={practiceId} kid={k} status={status(k.id)} />
+          <RsvpButtons event={event} kid={k} status={status(k.id)} />
         </div>
       ))}
 
@@ -57,7 +57,7 @@ export default function FamilyPanel({ practiceId, location, kids, rsvps, rides, 
       )}
 
       <h3 className="family-h">Carpool</h3>
-      {offers.length === 0 && asks.length === 0 && <p className="muted small">No rides yet. Offer free seats or ask for a ride for your child.</p>}
+      {offers.length === 0 && asks.length === 0 && <p className="muted small">No rides yet.{family && " Offer free seats or ask for a ride for your child."}</p>}
       <ul className="rides">
         {offers.map((r) => {
           const left = r.seats - r.riders.length;
@@ -115,7 +115,7 @@ export default function FamilyPanel({ practiceId, location, kids, rsvps, rides, 
         <div className="ride-forms">
           <details>
             <summary className="btn secondary sm">Offer seats</summary>
-            <ActionForm action={offerRide.bind(null, practiceId)} success="Ride offered" resetOnSuccess className="ride-form">
+            <ActionForm action={offerRide.bind(null, event)} success="Ride offered" resetOnSuccess className="ride-form">
               <label className="fld"><span>Free seats</span>
                 <select name="seats" defaultValue="2">{[1, 2, 3, 4, 5, 6].map((n) => <option key={n}>{n}</option>)}</select>
               </label>
@@ -126,7 +126,7 @@ export default function FamilyPanel({ practiceId, location, kids, rsvps, rides, 
           </details>
           <details>
             <summary className="btn secondary sm">Ask for a ride</summary>
-            <ActionForm action={askRide.bind(null, practiceId)} success="Ride requested" resetOnSuccess className="ride-form">
+            <ActionForm action={askRide.bind(null, event)} success="Ride requested" resetOnSuccess className="ride-form">
               {kids.length > 1 ? (
                 <label className="fld"><span>For</span>
                   <select name="playerId">{kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select>

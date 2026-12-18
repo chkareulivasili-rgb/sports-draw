@@ -11,6 +11,7 @@ import { sideFor, teamTheme } from "@/lib/age";
 import { fmtDate, ymd } from "@/lib/dates";
 import { Drill, Player, Practice, Ride, Rsvp } from "@/lib/models";
 import FamilyPanel from "@/components/FamilyPanel";
+import { practiceEvent } from "@/lib/events";
 
 export default async function PracticePage({ params }: { params: Promise<{ id: string; pid: string }> }) {
   const { id, pid } = await params;
@@ -24,7 +25,7 @@ export default async function PracticePage({ params }: { params: Promise<{ id: s
     Drill.find(canEdit ? { academyId: team.academyId } : { _id: { $in: practice.blocks.map((b) => b.drillId).filter(Boolean) } }).sort({ title: 1 }).lean(),
   ]);
   const theme = teamTheme(players.map((p) => p.birthDate));
-  const [rsvps, rides] = await Promise.all([Rsvp.find({ practiceId: pid }).lean(), Ride.find({ practiceId: pid }).lean()]);
+  const [rsvps, rides] = await Promise.all([Rsvp.find({ event: practiceEvent(pid) }).lean(), Ride.find({ event: practiceEvent(pid) }).lean()]);
   const kids = players.filter((p) => String(p.userId) === user.id || p.parentUserIds.map(String).includes(user.id));
   const reply = (p: (typeof players)[number]) => rsvps.find((r) => String(r.playerId) === String(p._id))?.status;
   const names = (st?: string) => players.filter((p) => reply(p) === st).map((p) => `${p.firstName} ${p.lastName[0]}.`);
@@ -48,7 +49,7 @@ export default async function PracticePage({ params }: { params: Promise<{ id: s
         </div>
       </div>
       <FamilyPanel
-        practiceId={pid}
+        event={practiceEvent(pid)}
         location={practice.location}
         kids={kids.map((k) => ({ id: String(k._id), name: k.firstName }))}
         rsvps={rsvps.map((r) => ({ playerId: String(r.playerId), status: r.status }))}

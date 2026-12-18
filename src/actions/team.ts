@@ -6,9 +6,11 @@ import { redirect } from "next/navigation";
 import { requireTeamEdit } from "@/lib/access";
 import { requireStaff } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
-import { parseYmd, relDay, ymd } from "@/lib/dates";
+import { addDays, parseYmd, relDay, ymd } from "@/lib/dates";
+import { isGame } from "@/lib/sports";
 import { after } from "next/server";
 import { at, notifyTeam } from "@/lib/reminders";
+import { gameEvent, gamePath, practiceEvent } from "@/lib/events";
 import {
   Academy, Membership, MonthlyPlan, Player, Practice, Ride, Rsvp, Team, User, WeeklyPlan, YearlyProgram,
 } from "@/lib/models";
@@ -153,7 +155,7 @@ export async function deletePractice(teamId: string, practiceId: string) {
   await requireTeamEdit(teamId);
   const gone = await Practice.findOneAndDelete({ _id: practiceId, teamId }).lean();
   if (gone) {
-    await Promise.all([Rsvp.deleteMany({ practiceId }), Ride.deleteMany({ practiceId })]);
+    await Promise.all([Rsvp.deleteMany({ event: practiceEvent(practiceId) }), Ride.deleteMany({ event: practiceEvent(practiceId) })]);
     if (+at(gone.date, gone.startTime) > Date.now()) {
       const team = await Team.findById(teamId, { name: 1 }).lean();
       after(() => notifyTeam(teamId, {
@@ -175,16 +177,44 @@ export async function saveWeeklyPlan(teamId: string, weekStart: string, form: Fo
       day, focus: str(form, `focus${day}`), notes: str(form, `notes${day}`),
       kind: KINDS.includes(kind) ? kind : undefined,
       opponent: str(form, `opp${day}`) || undefined,
+      place: str(form, `place${day}`).slice(0, 120) || undefined,
       time: /^([01]\d|2[0-3]):[0-5]\d$/.test(str(form, `time${day}`)) ? str(form, `time${day}`) : undefined,
       load: str(form, `load${day}`) !== "" && load >= 0 && load <= 3 ? load : undefined,
     };
   });
+  const before = await WeeklyPlan.findOne({ teamId, weekStart }).lean();
   await WeeklyPlan.updateOne(
     { teamId, weekStart },
     { $set: { days, publishedAt: new Date() } },
     { upsert: true },
   );
   revalidatePath(`/teams/${teamId}`);
+  // Families hear about games that moved or were called off, if they were still ahead.
+  const today = ymd(new Date());
+  const changes = (before?.days ?? []).flatMap((old) => {
+    const date = ymd(addDays(parseYmd(weekStart), old.day ?? 0));
+    const now = days[old.day ?? 0];
+    if (!isGame(old.kind) || date < today) return [];
+    if (!isGame(now?.kind)) return [{ date, cancelled: true, old, now }];
+    if ((old.time ?? "") !== (now.time ?? "") || (old.place ?? "") !== (now.place ?? "")) return [{ date, cancelled: false, old, now }];
+    return [];
+  });
+  if (changes.length) {
+    const team = await Team.findById(teamId, { name: 1 }).lean();
+    for (const c of changes) {
+      if (c.cancelled) await Promise.all([Rsvp.deleteMany({ event: gameEvent(teamId, c.date) }), Ride.deleteMany({ event: gameEvent(teamId, c.date) })]);
+      const day = relDay(parseYmd(c.date));
+      after(() => notifyTeam(teamId, c.cancelled ? {
+        title: `Game cancelled · ${team?.name ?? "Your team"}`,
+        body: `The game on ${day}${c.old.opponent ? ` vs ${c.old.opponent}` : ""} is off.`,
+        path: `/teams/${teamId}?tab=weekly&week=${weekStart}`,
+      } : {
+        title: `Game changed · ${team?.name ?? "Your team"}`,
+        body: `${day}${c.now.opponent ? ` vs ${c.now.opponent}` : ""}: now ${c.now.time ? `at ${c.now.time}` : "time to be announced"}${c.now.place ? `, ${c.now.place}` : ""} (was ${c.old.time || "no time"}${c.old.place && c.old.place !== c.now.place ? `, ${c.old.place}` : ""}).`,
+        path: gamePath(teamId, c.date),
+      }));
+    }
+  }
 }
 
 export async function saveMonthlyPlan(teamId: string, month: string, form: FormData) {

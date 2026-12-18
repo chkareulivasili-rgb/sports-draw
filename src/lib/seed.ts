@@ -318,6 +318,7 @@ export async function seedDemoData() {
           day, kind: k, focus,
           opponent: k === "game" || k === "tournament" ? opponents[w + 1] : undefined,
           time: k === "game" ? "18:00" : k === "tournament" ? "10:00" : undefined,
+          place: k === "game" ? "Mikheil Meskhi Stadium, Tbilisi" : k === "tournament" ? "Olympic Sports Complex, Tbilisi" : undefined,
           notes: k === "off" ? "" : k === "game" ? (t === u14 ? "Arrive 45 min before tip-off" : "Arrive 45 min before kick-off") : kind === "kids" ? "Bring water" : "Arrive 15 min early to warm up",
         })),
         publishedAt: new Date(),

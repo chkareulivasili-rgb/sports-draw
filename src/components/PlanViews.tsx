@@ -7,7 +7,7 @@ import { H, W } from "./diagram-types";
 import Icon from "./Icon";
 
 type PracticeLite = { _id: unknown; date: Date; startTime: string; endTime: string; location: string; blocks: { title: string }[] };
-type Day = { day?: number | null; focus?: string | null; notes?: string | null; kind?: string | null; opponent?: string | null; time?: string | null; load?: number | null };
+type Day = { day?: number | null; focus?: string | null; notes?: string | null; kind?: string | null; opponent?: string | null; time?: string | null; place?: string | null; load?: number | null };
 export type GameEvent = { date: string; kind: string; opponent?: string | null };
 
 const LOAD = ["Off", "Low", "Medium", "High"];
@@ -144,6 +144,8 @@ export function WeekGrid({
                     </div>
                     <label className="sr-only" htmlFor={`opp${i}`}>{name} opponent or venue</label>
                     <input id={`opp${i}`} name={`opp${i}`} defaultValue={d?.opponent ?? ""} placeholder="Opponent (game days)" />
+                    <label className="sr-only" htmlFor={`place${i}`}>{name} venue</label>
+                    <input id={`place${i}`} name={`place${i}`} defaultValue={d?.place ?? ""} placeholder="Venue address (game days)" />
                     <label className="day-time"><span>Start time (game days, alarm 4 h before)</span><input type="time" name={`time${i}`} defaultValue={d?.time ?? ""} /></label>
                     <label className="sr-only" htmlFor={`focus${i}`}>{name} focus</label>
                     <input id={`focus${i}`} name={`focus${i}`} defaultValue={d?.focus ?? ""} placeholder="Focus of the day" />
@@ -160,6 +162,8 @@ export function WeekGrid({
                     )}
                     {game && d?.opponent && <div className="vs">{vsWord(kind)} <b>{d.opponent}</b></div>}
                     {game && d?.time && <div className="s-time num">Starts {d.time}</div>}
+                    {game && d?.place && <div className="s-note">{d.place}</div>}
+                    {game && link && <Link className="game-open" href={`/teams/${teamId}/games/${ymd(date)}`}>Who&apos;s coming · carpool <Icon name="right" size={12} /></Link>}
                     {game && !d?.time && coach && <span className="no-time" title="Add a start time in Edit week so players and parents get the 4-hour alarm">No start time · no alarm</span>}
                     {d?.focus && <div className="s-focus">{d.focus}</div>}
                     {d?.notes && <div className="s-note">{d.notes}</div>}

@@ -744,3 +744,13 @@ label.check input { width: 18px; height: 18px; flex: none; accent-color: var(--p
 .danger-text { color: var(--danger) !important; }
 .np-extra { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin: .6rem 0 .2rem; }
 .np-extra .row { gap: .4rem; }
+.game-facts { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .4rem; font-weight: 600; }
+.game-facts span { display: inline-flex; align-items: center; gap: .35rem; }
+.game-note { margin: .6rem 0 .2rem; padding: .55rem .8rem; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-weight: 600; max-width: 60ch; }
+.next-game { margin-top: .8rem; padding: .7rem .8rem; border-radius: 12px; border: 1px solid #fcd34d; background: #fffbeb; }
+.ng-main { display: grid; gap: .1rem; color: var(--ink); text-decoration: none; }
+.ng-main:hover b { text-decoration: underline; }
+.ng-kind { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #92400e; }
+.next-game .np-extra { margin-bottom: 0; }
+.game-open { display: inline-flex; align-items: center; gap: .25rem; margin-top: .35rem; font-size: .8rem; font-weight: 700; color: var(--sp-ink, var(--primary)); text-decoration: none; }
+.game-open:hover { text-decoration: underline; }
