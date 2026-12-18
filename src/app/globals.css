@@ -704,8 +704,9 @@ label.check input { width: 18px; height: 18px; flex: none; accent-color: var(--p
 .section-title { margin: 2rem 0 .25rem; }
 .alarm-h { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: .25rem 0 .5rem; }
 .alarm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
-.alarm-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .55rem .75rem; border-radius: 10px; background: var(--bg); border-left: 3px solid var(--primary); }
-.alarm-list li.is-game { border-left-color: #f59e0b; }
+.alarm-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .55rem .75rem; border-radius: 10px; background: var(--bg); }
+.alarm-list li > svg { color: var(--primary); }
+.alarm-list li.is-game > svg { color: #b45309; }
 .alarm-list li a { color: var(--ink); font-weight: 600; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alarm-list li a:hover { text-decoration: underline; }
 .alarm-test { display: flex; justify-content: flex-start; }
