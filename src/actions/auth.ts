@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endSession, getCurrentUser, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth";
-import { dbConnect, isDemoMode } from "@/lib/db";
+import { dbConnect } from "@/lib/db";
 import { sendVerifyEmail } from "@/lib/email";
 import { Academy, Membership, User } from "@/lib/models";
 import { cleanSports } from "@/lib/sports";
@@ -58,16 +58,6 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     return { error: "Wrong email or password." };
   }
-  await startSession(String(user._id), user.tokenVersion);
-  redirect("/dashboard");
-}
-
-/** One-click sign-in for demo accounts. Only works with the in-memory demo database. */
-export async function demoSignIn(email: string) {
-  if (!isDemoMode() || !email.endsWith("@demo.test")) throw new Error("Demo sign-in is disabled");
-  await dbConnect();
-  const user = await User.findOne({ email });
-  if (!user) throw new Error("Demo user not found");
   await startSession(String(user._id), user.tokenVersion);
   redirect("/dashboard");
 }

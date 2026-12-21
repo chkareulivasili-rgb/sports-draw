@@ -23,7 +23,6 @@
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "@types/web-push": "^3.6.4",
-    "mongodb-memory-server": "^10.1.0",
     "typescript": "^5"
   }
 }

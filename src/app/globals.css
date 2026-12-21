@@ -337,7 +337,6 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
 /* ---------- auth ---------- */
 .auth-wrap { display: flex; gap: 1.2rem; justify-content: center; align-items: flex-start; flex-wrap: wrap; padding-top: 2rem; }
 .auth { width: min(420px, 100%); }
-.demo-btn { width: 100%; justify-content: space-between; }
 
 /* ---------- landing ---------- */
 .landing h1 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; }
@@ -368,11 +367,10 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
 .features h3 { margin: .5rem 0 .25rem; }
 .features p { margin: 0; color: var(--muted); font-size: .94rem; }
 
-/* ---------- toast & demo badge ---------- */
+/* ---------- toast ---------- */
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); background: var(--ink); color: #fff; padding: .65rem 1.1rem; border-radius: 10px; opacity: 0; transition: opacity .2s ease, transform .3s cubic-bezier(.16,1,.3,1); z-index: 100; pointer-events: none; font-weight: 600; max-width: min(92vw, 560px); box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.err { background: var(--danger); }
-.demo-badge { position: fixed; right: 12px; bottom: 12px; z-index: 40; font-size: .75rem; font-weight: 700; background: var(--warn-soft); color: var(--warn); border: 1px solid #f1d48f; padding: .2rem .6rem; border-radius: 999px; }
 .verify-banner { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; width: min(1232px, calc(100% - 2rem)); margin: 1rem auto 0; box-sizing: border-box; padding: .7rem 1rem; border: 1px solid #f1d48f; border-radius: 12px; background: var(--warn-soft); color: #5c3d00; }
 .verify-banner p { margin: 0; flex: 1 1 22rem; }
 .verify-banner > svg { flex: none; color: var(--warn); }
@@ -426,7 +424,7 @@ fieldset.plain:disabled input, fieldset.plain:disabled textarea, fieldset.plain:
 /* ---------- print ---------- */
 @media print {
   body { background: #fff; font-size: 12px; }
-  .no-print, .topbar, .tabs, .savebar, .danger-zone, .demo-badge, .toast, button { display: none !important; }
+  .no-print, .topbar, .tabs, .savebar, .danger-zone, .toast, button { display: none !important; }
   main { max-width: none; padding: 0; }
   .card, .day, .month-card, .drill, .practice-card { box-shadow: none; break-inside: avoid; }
   .week { grid-template-columns: repeat(7, 1fr); }
@@ -484,7 +482,6 @@ body:has(.landing) .public-nav .btn.ghost:hover { background: rgba(255,255,255,.
 .landing .features p { color: var(--home-muted); }
 .landing :focus-visible { outline-color: #fff; }
 body:has(.landing) ::selection { background: #fff; color: #000; }
-body:has(.landing) .demo-badge, body:has(.signup) .demo-badge { background: #1c1c1c; color: #d4d4d4; border-color: rgba(255,255,255,.15); }
 
 /* ---------- sport schedules: each sport has its own palette (--sp*), court banner and layout style ---------- */
 .sched { --accent: var(--sp); --accent-ink: var(--sp-ink); --accent-soft: var(--sp-soft); }
@@ -681,17 +678,11 @@ body:has(.signup) main::before { content: ""; position: absolute; inset: -60px 0
 /* sign-in: same layout as sign-up, a narrower form */
 .signin { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
 .signin .su-intro { position: static; }
-.su-demo { display: grid; gap: .45rem; max-width: 30rem; margin-top: 1.75rem; }
-.su-demo .demo-btn { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: .7rem; width: 100%; text-align: left; padding: .6rem .8rem; border-radius: 12px; background: #0d0d0d; border: 1px solid var(--home-line); color: #fff; font-weight: 600; }
-.su-demo .demo-btn:hover { background: #171717; border-color: rgba(255,255,255,.3); }
-.su-demo .demo-av { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #000; font-weight: 800; font-size: .85rem; }
-.su-demo .demo-role { justify-self: end; color: var(--home-muted); font-size: .82rem; font-weight: 500; }
 @media (max-width: 900px) {
   .signin { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .signin .su-intro { display: contents; } /* lets the form sit between the title and the demo list */
+  .signin .su-intro { display: contents; } /* title, then the form */
   .signin .su-intro h1, .signin .su-intro > p { margin: 0; }
   .signin .su-card { order: 1; margin-top: .5rem; }
-  .signin .su-demo { order: 2; margin-top: .75rem; }
 }
 .day-time { display: grid; gap: .15rem; font-size: .72rem; color: var(--muted); }
 .day-time input { width: 100%; }

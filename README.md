@@ -4,28 +4,26 @@ Next.js + MongoDB app for sports academies: practices, weekly, monthly and yearl
 
 ## Run locally
 
+1. Copy `.env.example` to `.env.local` and fill it in. `MONGODB_URI` (a MongoDB Atlas connection string) and `JWT_SECRET` are required.
+2. In MongoDB Atlas, under Network Access, allow your computer's IP address (and `0.0.0.0/0` for Vercel).
+3. Run:
+
 ```powershell
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000 and create an account with **Create your game**. A coach creates the academy right after signing up, then adds teams, players and parents.
 
-**Demo mode:** when `MONGODB_URI` is not set, the app starts a temporary in-memory MongoDB and loads demo data from `src/lib/seed.ts`. The sign-in page shows one-click demo accounts. All changes are lost when the dev server stops. The first start downloads a MongoDB binary (around 100 MB), so it can take a minute.
+## Settings (.env.local)
 
-## Real database
-
-Copy `.env.example` to `.env.local` and set:
-
-- `MONGODB_URI`: your MongoDB Atlas connection string
-- `JWT_SECRET`: a long random string (required in production)
-- `RESEND_API_KEY` and `EMAIL_FROM`: sends the sign-up confirmation email (required in production). Invites to players, parents and coaches only link to confirmed emails.
+- `MONGODB_URI`: your MongoDB Atlas connection string. The app uses the database named in it (`/sports-draw`).
+- `JWT_SECRET`: a long random string
+- `RESEND_API_KEY` and `EMAIL_FROM`: sends the sign-up confirmation email and alarms (required in production). Without a key in development, the "Confirm your email" banner shows the link on screen and emails are only logged. Invites to players, parents and coaches only link to confirmed emails.
 - `APP_URL` (optional): the public address used in email links
 - `APP_TIMEZONE` (optional): the academy time zone, default `Asia/Tbilisi`
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: phone and browser alarms. Make a pair with `npx web-push generate-vapid-keys`.
 - `CRON_SECRET`: protects the alarm runner `/api/cron/reminders`
-
-Demo accounts and data are not created in a real database.
 
 ## Deploy (Vercel)
 
