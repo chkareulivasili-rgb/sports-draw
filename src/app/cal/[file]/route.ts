@@ -8,7 +8,8 @@ import { isGame } from "@/lib/sports";
 import { gamePath } from "@/lib/events";
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-const esc = (s: string) => s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
+// RFC 5545 text: escape \ ; , and turn every line break into \n, so coach-typed text can't add calendar lines.
+const esc = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r\n|\r|\n/g, "\\n");
 
 /**
  * Personal calendar feed (iCalendar): practices and game days of the user's teams.
@@ -43,7 +44,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   for (const p of practices) {
     const t = teams.get(String(p.teamId));
     if (!t || !p.startTime) continue;
-    const start = at(p.date, p.startTime), end = p.endTime && p.endTime > p.startTime ? at(p.date, p.endTime) : new Date(+start + 90 * 60_000);
+    const start = at(p.date, p.startTime);
+    if (isNaN(+start)) continue;
+    const end = p.endTime && p.endTime > p.startTime ? at(p.date, p.endTime) : new Date(+start + 90 * 60_000);
     add(`practice-${p._id}`, start, end, `${t.name} practice`, p.location, p.goals.length ? `Focus: ${p.goals.join(", ")}` : "Practice", `${site}/teams/${p.teamId}/practices/${p._id}`);
   }
   for (const pl of plans) {
@@ -52,6 +55,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
     for (const d of pl.days) {
       if (!isGame(d.kind) || !d.time) continue;
       const day = addDays(parseYmd(pl.weekStart), d.day ?? 0), start = at(day, d.time);
+      if (isNaN(+start)) continue;
       const vs = d.opponent ? ` ${d.kind === "tournament" ? "at" : "vs"} ${d.opponent}` : "";
       add(`game-${pl.teamId}-${ymd(day)}`, start, new Date(+start + 2 * 3600_000), `${t.name}${vs} (${d.kind === "tournament" ? "tournament" : "game"})`, d.place ?? "", d.notes || "Game day", site + gamePath(pl.teamId, ymd(day)));
     }

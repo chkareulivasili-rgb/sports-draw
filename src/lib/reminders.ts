@@ -3,15 +3,15 @@ import { viewerTeamIds } from "./access";
 import { addDays, mondayOf, parseYmd, ymd } from "./dates";
 import { dbConnect } from "./db";
 import { sendEmail, siteUrl } from "./email";
-import { Player, Practice, Reminder, Team, User, WeeklyPlan } from "./models";
+import { Player, Rsvp, Practice, Reminder, Team, User, WeeklyPlan } from "./models";
 import { sendPush } from "./push";
 import { isGame } from "./sports";
-import { gamePath } from "./events";
+import { gameEvent, gamePath, practiceEvent } from "./events";
 
 export const GAME_LEAD_H = 4;
 export const PRACTICE_LEAD_H = 2;
 
-type Event = { key: string; teamId: string; start: Date; lead: number; title: string; body: string; path: string };
+type Event = { key: string; ev: string; teamId: string; start: Date; lead: number; title: string; body: string; path: string };
 
 /** Local date + "HH:MM" as a Date (server runs in the academy time zone, see instrumentation.ts). */
 export function at(day: Date, hhmm: string) {
@@ -37,8 +37,9 @@ async function events(from: Date, to: Date, teamIds?: string[]): Promise<Event[]
     const team = teams.get(String(p.teamId));
     if (!team || !p.startTime) continue;
     const start = at(p.date, p.startTime);
+    if (isNaN(+start)) continue; // bad time in old data: skip, never crash the whole run
     events.push({
-      key: `practice:${p._id}:${start.toISOString()}`, teamId: String(p.teamId), start, lead: PRACTICE_LEAD_H,
+      key: `practice:${p._id}:${start.toISOString()}`, ev: practiceEvent(p._id), teamId: String(p.teamId), start, lead: PRACTICE_LEAD_H,
       title: `Practice at ${p.startTime} · ${team.name}`,
       body: `${team.name} practice starts at ${p.startTime}${p.location ? ` at ${p.location}` : ""}. Leave in time.`,
       path: `/teams/${p.teamId}/practices/${p._id}`,
@@ -50,10 +51,11 @@ async function events(from: Date, to: Date, teamIds?: string[]): Promise<Event[]
     for (const d of pl.days) {
       if (!isGame(d.kind) || !d.time) continue;
       const start = at(addDays(parseYmd(pl.weekStart), d.day ?? 0), d.time);
+      if (isNaN(+start)) continue;
       const what = d.kind === "tournament" ? "Tournament" : "Game";
       const vs = d.opponent ? ` ${d.kind === "tournament" ? "at" : "vs"} ${d.opponent}` : "";
       events.push({
-        key: `game:${pl.teamId}:${start.toISOString()}`, teamId: String(pl.teamId), start, lead: GAME_LEAD_H,
+        key: `game:${pl.teamId}:${start.toISOString()}`, ev: gameEvent(pl.teamId, ymd(start)), teamId: String(pl.teamId), start, lead: GAME_LEAD_H,
         title: `${what} day · ${team.name}${vs}`,
         body: `${team.name}${vs} starts at ${d.time}${d.place ? ` at ${d.place}` : ""}.${d.notes ? ` ${d.notes}` : ""}`,
         path: gamePath(pl.teamId, ymd(addDays(parseYmd(pl.weekStart), d.day ?? 0))),
@@ -71,9 +73,10 @@ export async function nextAlarms(userId: string, days = 7) {
   return list.map((e) => ({ title: e.title, start: e.start, alarmAt: new Date(+e.start - e.lead * 3600_000), path: e.path, game: e.key.startsWith("game") }));
 }
 
-/** Players and parents of the team who have an account. */
-async function recipients(teamId: string) {
-  const players = await Player.find({ teamIds: teamId }).lean();
+/** Players and parents of the team who have an account, leaving out children who replied "Can't go" to the event. */
+async function recipients(teamId: string, ev?: string) {
+  const out = ev ? (await Rsvp.find({ event: ev, status: "no" }, { playerId: 1 }).lean()).map((r) => String(r.playerId)) : [];
+  const players = (await Player.find({ teamIds: teamId }).lean()).filter((p) => !out.includes(String(p._id)));
   const ids = [...new Set(players.flatMap((p) => [p.userId, ...p.parentUserIds]).filter(Boolean).map(String))];
   return User.find({ _id: { $in: ids }, emailVerifiedAt: { $ne: null } }).lean();
 }
@@ -86,7 +89,7 @@ export async function runReminders(now = new Date()) {
     // Claim the event first: a second runner hits the unique key and skips it.
     try { await Reminder.create({ key: e.key }); } catch { continue; }
     const url = siteUrl() + e.path, when = timeLeft(+e.start - +now);
-    for (const u of await recipients(e.teamId)) {
+    for (const u of await recipients(e.teamId, e.ev)) {
       await sendPush(String(u._id), { title: `${when}: ${e.title}`, body: e.body, url }).catch((err) => console.error("push", err));
       if (u.emailAlarms !== false) {
         await sendEmail(alarmEmail(u, e, url, when)).catch((err) => console.error("alarm email", err));

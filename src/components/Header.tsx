@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signOut } from "@/actions/auth";
+import SignOutButton from "./SignOutButton";
 import { getCurrentUser } from "@/lib/auth";
 import NavLinks from "./NavLinks";
 
@@ -24,7 +24,7 @@ export default async function Header() {
         <NavLinks
           links={links}
           who={`${user.name}${user.role ? ` · ${user.role}` : ""}`}
-          signOut={<form action={signOut}><button className="secondary sm" type="submit">Sign out</button></form>}
+          signOut={<SignOutButton />}
         />
       ) : (
         <div className="public-nav">

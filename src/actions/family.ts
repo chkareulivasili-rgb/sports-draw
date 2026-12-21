@@ -4,7 +4,7 @@ import { isValidObjectId } from "mongoose";
 import { requireUser } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
 import { resolveEvent } from "@/lib/events";
-import { Player, Ride, Rsvp } from "@/lib/models";
+import { Player, Ride, Rsvp, User } from "@/lib/models";
 
 const str = (f: FormData, k: string, max = 80) => String(f.get(k) ?? "").trim().slice(0, max);
 
@@ -36,7 +36,8 @@ export async function setRsvp(event: string, playerId: string, status: "yes" | "
   if (status !== "yes" && status !== "no") return { error: "Pick going or can't go" };
   const old = await Rsvp.findOne({ event, playerId: kid._id }).lean();
   if (old?.status === status) await Rsvp.deleteOne({ _id: old._id });
-  else await Rsvp.updateOne({ event, playerId: kid._id }, { $set: { status, by: user.id } }, { upsert: true });
+  // Two taps at once can race on the upsert; the loser's duplicate-key error changes nothing.
+  else await Rsvp.updateOne({ event, playerId: kid._id }, { $set: { status, by: user.id } }, { upsert: true }).catch((e) => { if (e?.code !== 11000) throw e; });
   done(ev);
 }
 
@@ -55,11 +56,16 @@ export async function offerRide(event: string, form: FormData) {
 export async function askRide(event: string, form: FormData) {
   const { user, ev, kid } = await myKid(event, str(form, "playerId", 30));
   if (await Ride.exists({ event, kind: "ask", "riders.playerId": kid._id })) return { error: `${kid.firstName} already asked` };
-  await Ride.create({
-    event, kind: "ask", userId: user.id, userName: user.name.split(" ")[0],
-    from: str(form, "from"), contact: str(form, "contact", 40),
-    riders: [{ playerId: kid._id, name: kid.firstName, userId: user.id }],
-  });
+  try {
+    await Ride.create({
+      event, kind: "ask", userId: user.id, userName: user.name.split(" ")[0],
+      from: str(form, "from"), contact: str(form, "contact", 40),
+      riders: [{ playerId: kid._id, name: kid.firstName, userId: user.id }],
+    });
+  } catch (e) {
+    if ((e as { code?: number }).code === 11000) return { error: `${kid.firstName} already asked` };
+    throw e;
+  }
   done(ev);
 }
 
@@ -93,6 +99,13 @@ export async function cancelRide(rideId: string) {
   const user = await requireUser();
   if (!isValidObjectId(rideId)) return { error: "Ride not found" };
   const ride = await Ride.findOneAndDelete({ _id: rideId, userId: user.id }).lean();
+  // Children who were in a cancelled car need a ride again: put their requests back.
+  if (ride?.kind === "offer" && ride.riders.length) {
+    const names = new Map((await User.find({ _id: { $in: ride.riders.map((r) => r.userId) } }, { name: 1 }).lean()).map((u) => [String(u._id), u.name.split(" ")[0]]));
+    await Ride.insertMany(ride.riders.map((r) => ({
+      event: ride.event, kind: "ask", userId: r.userId, userName: names.get(String(r.userId)) ?? "", contact: `${ride.userName}'s car was cancelled`, riders: [r],
+    })), { ordered: false }).catch(() => {}); // a child who already asked again keeps that request
+  }
   const ev = ride && (await resolveEvent(ride.event));
   if (ev) done(ev);
 }

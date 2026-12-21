@@ -17,7 +17,7 @@ const userSchema = new Schema(
     // Email alarms before games (4 h) and practices (2 h). Push alarms are on per device (PushSub).
     emailAlarms: { type: Boolean, default: true },
     // Secret for the personal calendar feed (/cal/<token>); new token = old calendar links stop working.
-    calToken: String,
+    calToken: { type: String, index: true, sparse: true },
     googleId: String,
   },
   { timestamps: true },
@@ -204,6 +204,9 @@ const rideSchema = new Schema({
   // offer: children riding along; ask: the one child who needs a ride
   riders: { type: [new Schema({ playerId: ObjectId, name: String, userId: ObjectId }, { _id: false })], default: [] },
 });
+
+// One open ride request per child per event (a double click can't make two).
+rideSchema.index({ event: 1, "riders.playerId": 1 }, { unique: true, partialFilterExpression: { kind: "ask" } });
 
 function getModel<T extends Schema>(name: string, schema: T) {
   return (models[name] as Model<InferSchemaType<T>>) || model(name, schema);

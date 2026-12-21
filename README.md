@@ -35,4 +35,16 @@ Set `MONGODB_URI`, `JWT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, the 
 
 Players and parents get an alarm 4 hours before each game and 2 hours before each practice, by email and, on devices where they turned it on under Settings, as a phone or browser notification. Game alarms need a start time on the game day in the weekly plan.
 
-A running server (`npm run dev`, `next start`) checks for due alarms every minute. On Vercel, `vercel.json` runs the check every 10 minutes through Vercel Cron. The Hobby plan allows only one cron run a day, so use the Pro plan or call `/api/cron/reminders` from an outside cron service with `Authorization: Bearer <CRON_SECRET>`.
+A running server (`npm run dev`, `next start`) checks for due alarms every minute by itself. On Vercel nothing keeps running, so a scheduler must call `GET /api/cron/reminders` every 5 minutes with the header `Authorization: Bearer <CRON_SECRET>`:
+
+- **Free:** a cron service such as cron-job.org or GitHub Actions on a schedule.
+- **Vercel Pro:** add `{"crons": [{"path": "/api/cron/reminders", "schedule": "*/5 * * * *"}]}` to a `vercel.json`. Vercel sends the secret itself. The Hobby plan rejects crons that run more than once a day, so the deploy would fail there.
+
+Parents also get a pop-up and an email right away when a coach moves or cancels an upcoming practice or game. Children who replied "Can't go" get no alarm for that event.
+
+## For parents and players
+
+- **Going / Can't go** for every practice and game day, per child. Coaches see who comes.
+- **Carpool:** offer free seats or ask for a ride. If a driver cancels, the children's ride requests come back.
+- **Calendar:** Settings gives a private link that adds every practice and game to Google, Apple or Outlook calendar. "Make a new link" stops the old one.
+- **Directions** to every practice location and game venue.

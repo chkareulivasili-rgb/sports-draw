@@ -19,6 +19,8 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 /** Ids arrive from the client: a malformed one would make Mongoose throw a CastError (500). */
 const mustId = (...ids: string[]) => { if (!ids.every(isValidObjectId)) throw new Error("Not found"); };
 const isYmd = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+/** "HH:MM", 24-hour. Alarms and calendars need a real time. */
+const isHm = (s: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
 
 export async function createTeam(form: FormData) {
@@ -80,14 +82,16 @@ export async function removePlayer(teamId: string, playerId: string) {
 export async function createPractice(teamId: string, form: FormData) {
   const { team } = await requireTeamEdit(teamId);
   if (!isYmd(str(form, "date"))) throw new Error("Pick a date for the practice");
+  const startTime = str(form, "startTime") || "17:00", endTime = str(form, "endTime") || "18:30";
+  if (!isHm(startTime) || !isHm(endTime)) throw new Error("Pick a start and end time");
   const first = parseYmd(str(form, "date"));
   const weeks = Math.min(Math.max(1, Number(str(form, "repeat")) || 1), 26);
   const docs = await Practice.insertMany(
     Array.from({ length: weeks }, (_, i) => ({
       teamId: team._id,
       date: new Date(first.getFullYear(), first.getMonth(), first.getDate() + i * 7),
-      startTime: str(form, "startTime") || "17:00",
-      endTime: str(form, "endTime") || "18:30",
+      startTime,
+      endTime,
       location: str(form, "location"),
     })),
   );
@@ -118,6 +122,7 @@ export async function savePractice(teamId: string, practiceId: string, data: Pra
   mustId(practiceId);
   await requireTeamEdit(teamId);
   if (!isYmd(data.date)) return { error: "Pick a date for the practice" };
+  if (!isHm(data.startTime) || !isHm(data.endTime)) return { error: "Pick a start and end time" };
   const before = await Practice.findOne({ _id: practiceId, teamId }).lean();
   await Practice.updateOne(
     { _id: practiceId, teamId },
@@ -134,6 +139,7 @@ export async function savePractice(teamId: string, practiceId: string, data: Pra
     },
   );
   revalidatePath(`/teams/${teamId}`);
+  if (before && ymd(before.date) !== data.date) await Rsvp.deleteMany({ event: practiceEvent(practiceId) });
   if (before && (ymd(before.date) !== data.date || before.startTime !== data.startTime || before.location !== data.location)) {
     const was = at(before.date, before.startTime), now = at(parseYmd(data.date), data.startTime);
     // Only practices still ahead matter to families.
@@ -178,7 +184,7 @@ export async function saveWeeklyPlan(teamId: string, weekStart: string, form: Fo
       kind: KINDS.includes(kind) ? kind : undefined,
       opponent: str(form, `opp${day}`) || undefined,
       place: str(form, `place${day}`).slice(0, 120) || undefined,
-      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(str(form, `time${day}`)) ? str(form, `time${day}`) : undefined,
+      time: isHm(str(form, `time${day}`)) ? str(form, `time${day}`) : undefined,
       load: str(form, `load${day}`) !== "" && load >= 0 && load <= 3 ? load : undefined,
     };
   });
