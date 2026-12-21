@@ -2,8 +2,12 @@ import "server-only";
 import { headers } from "next/headers";
 import { emailToken } from "./auth";
 
-/** True when no mail service is configured outside production: the app shows links on screen instead. */
-export const mailOff = () => !process.env.RESEND_API_KEY && process.env.NODE_ENV !== "production";
+/**
+ * True when no mail service is set up (no RESEND_API_KEY): emails are only logged, and new
+ * accounts count as confirmed at sign-up. shortcut: anyone can then claim an invited email;
+ * set RESEND_API_KEY to require real confirmation again.
+ */
+export const mailOff = () => !process.env.RESEND_API_KEY;
 
 export async function origin() {
   if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");

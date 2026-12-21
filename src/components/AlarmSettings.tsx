@@ -11,7 +11,7 @@ const key = (b64: string) => {
 type State = "loading" | "unsupported" | "ios" | "blocked" | "off" | "on";
 
 /** Turns phone/browser push alarms on or off for this device. */
-export default function PushToggle({ publicKey }: { publicKey: string | null }) {
+export default function PushToggle({ publicKey, emailOn = true }: { publicKey: string | null; emailOn?: boolean }) {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
 
@@ -60,7 +60,7 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
 
   const note: Record<State, string> = {
     loading: "Checking this device…",
-    unsupported: "This browser can't show alarms. Email alarms still work.",
+    unsupported: `This browser can't show alarms.${emailOn ? " Email alarms still work." : " Use Sports Draw on a phone or another browser to get them."}`,
     ios: "On iPhone: tap Share, then Add to Home Screen, open Sports Draw from there and come back here.",
     blocked: "Notifications are blocked for this site. Allow them in your browser's site settings, then reload.",
     off: "Get a pop-up alarm on this phone or computer, even when Sports Draw is closed.",

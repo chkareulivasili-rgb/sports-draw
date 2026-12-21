@@ -19,7 +19,7 @@ Open http://localhost:3000 and create an account with **Create your game**. A co
 
 - `MONGODB_URI`: your MongoDB Atlas connection string. The app uses the database named in it (`/sports-draw`).
 - `JWT_SECRET`: a long random string
-- `RESEND_API_KEY` and `EMAIL_FROM`: sends the sign-up confirmation email and alarms (required in production). Without a key in development, the "Confirm your email" banner shows the link on screen and emails are only logged. Invites to players, parents and coaches only link to confirmed emails.
+- `RESEND_API_KEY` and `EMAIL_FROM` (optional): sends the sign-up confirmation email and email alarms. Without a key, emails are only logged and new accounts count as confirmed at sign-up, so anyone could sign up with an email a coach invited. Add a key before real families use the app. Alarms still work as phone and browser pop-ups.
 - `APP_URL` (optional): the public address used in email links
 - `APP_TIMEZONE` (optional): the academy time zone, default `Asia/Tbilisi`
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: phone and browser alarms. Make a pair with `npx web-push generate-vapid-keys`.
@@ -27,7 +27,7 @@ Open http://localhost:3000 and create an account with **Create your game**. A co
 
 ## Deploy (Vercel)
 
-Set `MONGODB_URI`, `JWT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, the `VAPID_*` keys and `CRON_SECRET` in the Vercel project's environment variables.
+Set `MONGODB_URI`, `JWT_SECRET`, `APP_URL`, the `VAPID_*` keys and `CRON_SECRET` (later `RESEND_API_KEY` and `EMAIL_FROM` for email) in the Vercel project's environment variables.
 
 ## Alarms
 

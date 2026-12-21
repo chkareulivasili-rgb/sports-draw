@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endSession, getCurrentUser, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
-import { sendVerifyEmail } from "@/lib/email";
+import { mailOff, sendVerifyEmail } from "@/lib/email";
+import { linkByEmail } from "@/lib/invites";
 import { Academy, Membership, User } from "@/lib/models";
 import { cleanSports } from "@/lib/sports";
 
@@ -21,8 +22,13 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (!sports.length) return { error: "Pick at least one sport." };
   await dbConnect();
   if (await User.exists({ email })) return { error: "An account with this email already exists." };
-  const user = await User.create({ name, email, sports, passwordHash: await hashPassword(password) });
+  const user = await User.create({ name, email, sports, passwordHash: await hashPassword(password), emailVerifiedAt: mailOff() ? new Date() : undefined });
   await startSession(String(user._id), user.tokenVersion);
+  if (mailOff()) {
+    // No email service yet: the account is confirmed now, so link invites right away.
+    await linkByEmail(user._id, email);
+    redirect("/onboarding");
+  }
   // Invites link only after the email is confirmed, so nobody can claim someone else's address.
   try {
     await sendVerifyEmail({ id: String(user._id), name, email });

@@ -1,6 +1,6 @@
 import { saveSports } from "@/actions/auth";
 import { makeCalLink, saveEmailAlarms, sendTestAlarm } from "@/actions/alarms";
-import { origin } from "@/lib/email";
+import { mailOff, origin } from "@/lib/email";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import { relDay } from "@/lib/dates";
@@ -41,14 +41,14 @@ export default async function AccountPage() {
             Game alarms need a start time on the game day in the weekly plan.
           </div>
         </div>
-        <PushToggle publicKey={vapidKeys()?.publicKey ?? null} />
-        <ActionForm key={String(emailAlarms)} action={saveEmailAlarms} success="Email alarms saved" className="alarm-row">
+        <PushToggle publicKey={vapidKeys()?.publicKey ?? null} emailOn={!mailOff()} />
+        {!mailOff() && <ActionForm key={String(emailAlarms)} action={saveEmailAlarms} success="Email alarms saved" className="alarm-row">
           <label className="check">
             <input type="checkbox" name="emailAlarms" defaultChecked={emailAlarms} />
             <span><b>Email alarms</b><span className="muted small"> to {user.email}</span></span>
           </label>
           <SubmitButton className="secondary">Save</SubmitButton>
-        </ActionForm>
+        </ActionForm>}
         {user.role ? (
           <p className="muted small">Coaches don't get alarms. Your players and their parents do, for every practice and every game day with a start time.</p>
         ) : (
