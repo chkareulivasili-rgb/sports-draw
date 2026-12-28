@@ -2,7 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signIn } from "@/actions/auth";
 import AuthForm from "@/components/AuthForm";
+import GoogleButton from "@/components/GoogleButton";
 import Icon from "@/components/Icon";
+import { googleOn } from "@/lib/google";
 import { getCurrentUser } from "@/lib/auth";
 
 const POINTS = [
@@ -11,7 +13,8 @@ const POINTS = [
   "Alarms before games and practices",
 ];
 
-export default async function SignInPage() {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
+  const { google } = await searchParams;
   if (await getCurrentUser()) redirect("/dashboard");
   return (
     <div className="signup signin">
@@ -23,6 +26,8 @@ export default async function SignInPage() {
         </ul>
       </div>
       <div className="su-card">
+        {google === "failed" && <p className="error top" role="alert">Google sign-in didn&apos;t work. Try again or use your email and password.</p>}
+        {googleOn() && <div className="stack" style={{ marginBottom: "1rem" }}><GoogleButton label="Continue with Google" /><div className="auth-or">or with email</div></div>}
         <AuthForm
           action={signIn}
           submit="Sign in"

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signUp } from "@/actions/auth";
+import { signUp, startGoogle } from "@/actions/auth";
+import GoogleButton from "@/components/GoogleButton";
+import { googleOn } from "@/lib/google";
 import AuthForm from "@/components/AuthForm";
 import Icon from "@/components/Icon";
 import SportPicker, { SportPreview } from "@/components/SportPicker";
@@ -12,7 +14,8 @@ const POINTS = [
   "Parents and players see their own schedule",
 ];
 
-export default async function SignUpPage() {
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ need?: string }> }) {
+  const { need } = await searchParams;
   if (await getCurrentUser()) redirect("/dashboard");
   return (
     <div className="signup">
@@ -31,7 +34,12 @@ export default async function SignUpPage() {
         <AuthForm
           action={signUp}
           submit="Create account"
-          before={<><SportPicker step={1} /><h2 className="su-step"><i className="su-num">2</i>Your details</h2></>}
+          before={<>
+            <SportPicker step={1} />
+            {need === "sports" && <p className="error" role="alert">Pick at least one sport first.</p>}
+            <h2 className="su-step"><i className="su-num">2</i>Your details</h2>
+            {googleOn() && <><GoogleButton label="Sign up with Google" formAction={startGoogle} /><div className="auth-or">or with email</div></>}
+          </>}
           fields={[
             { name: "name", label: "Full name", autoComplete: "name" },
             { name: "email", label: "Email", type: "email", autoComplete: "email" },

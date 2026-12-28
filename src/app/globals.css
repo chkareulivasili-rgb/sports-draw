@@ -745,3 +745,10 @@ label.check input { width: 18px; height: 18px; flex: none; accent-color: var(--p
 .next-game .np-extra { margin-bottom: 0; }
 .game-open { display: inline-flex; align-items: center; gap: .25rem; margin-top: .35rem; font-size: .8rem; font-weight: 700; color: var(--sp-ink, var(--primary)); text-decoration: none; }
 .game-open:hover { text-decoration: underline; }
+
+/* Google sign-in (white button, Google's mark) */
+.google-btn { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; width: 100%; height: 48px; padding: 0 1rem; border-radius: 12px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer; }
+.google-btn:hover { background: #f8f9fa; }
+.auth-or { display: flex; align-items: center; gap: .75rem; color: var(--home-muted, var(--muted)); font-size: .8rem; margin: .25rem 0; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--home-line, var(--line)); }
+.su-card .error.top { margin: 0 0 .75rem; }

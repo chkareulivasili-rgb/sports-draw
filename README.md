@@ -24,6 +24,7 @@ Open http://localhost:3000 and create an account with **Create your game**. A co
 - `APP_TIMEZONE` (optional): the academy time zone, default `Asia/Tbilisi`
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: phone and browser alarms. Make a pair with `npx web-push generate-vapid-keys`.
 - `CRON_SECRET`: protects the alarm runner `/api/cron/reminders`
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional): "Continue with Google" on sign-up and sign-in. Create a "Web application" OAuth client in Google Cloud console; add `http://localhost:3000/api/auth/google/callback` and `https://<your-site>/api/auth/google/callback` as redirect URIs.
 
 ## Deploy (Vercel)
 

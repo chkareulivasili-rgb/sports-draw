@@ -1,6 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { SPORTS_COOKIE } from "@/lib/google";
 import { endSession, getCurrentUser, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
 import { mailOff, sendVerifyEmail } from "@/lib/email";
@@ -86,4 +88,12 @@ export async function createAcademy(_: FormState, form: FormData): Promise<FormS
   const academy = await Academy.create({ name, slug, createdBy: user.id });
   await Membership.create({ userId: user.id, academyId: academy._id, role: "admin" });
   redirect("/dashboard");
+}
+
+/** "Sign up with Google": remembers the ticked sports for the new account, then goes to Google. */
+export async function startGoogle(form: FormData) {
+  const sports = cleanSports(form.getAll("sports").map(String));
+  if (!sports.length) redirect("/sign-up?need=sports");
+  (await cookies()).set(SPORTS_COOKIE, sports.join(","), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 600 });
+  redirect("/api/auth/google");
 }
