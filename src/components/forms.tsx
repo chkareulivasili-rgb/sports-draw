@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
+import { useRouter } from "next/navigation";
 
 /* ---------- toast ---------- */
 type ToastMsg = { text: string; kind: "ok" | "err" };
@@ -115,6 +116,7 @@ export function ActionForm({
 }) {
   const [dirty, setDirty] = useState(false);
   const [pending, start] = useTransition();
+  const router = useRouter();
   useUnsavedGuard(guard && dirty);
   return (
     <form
@@ -134,6 +136,7 @@ export function ActionForm({
             setDirty(false);
             toast(success);
             if (resetOnSuccess) form.reset();
+            if (res && typeof res === "object" && "goTo" in res) router.push(String(res.goTo));
           } catch (err) {
             toast(`Couldn't save: ${errText(err)}. Your changes are still here.`, "err");
           }

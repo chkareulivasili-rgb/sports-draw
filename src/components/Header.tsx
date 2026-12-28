@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SignOutButton from "./SignOutButton";
 import { getCurrentUser } from "@/lib/auth";
+import Avatar from "./Avatar";
 import NavLinks from "./NavLinks";
 
 export default async function Header() {
@@ -12,6 +13,7 @@ export default async function Header() {
         { href: "/tournaments", label: "Tournaments" },
         ...(user.role === "admin" ? [{ href: "/academy", label: "Academy" }] : []),
         { href: "/account", label: "Settings" },
+        ...(user.isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
       ]
     : [];
 
@@ -23,7 +25,7 @@ export default async function Header() {
       {user ? (
         <NavLinks
           links={links}
-          who={`${user.name}${user.role ? ` · ${user.role}` : ""}`}
+          who={<><Avatar photo={user.photo} name={user.name} sm /> {user.name}{user.role ? ` · ${user.role}` : ""}</>}
           signOut={<SignOutButton />}
         />
       ) : (

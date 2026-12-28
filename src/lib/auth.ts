@@ -2,7 +2,7 @@ import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { dbConnect } from "./db";
 import { Membership, User } from "./models";
 
@@ -56,9 +56,11 @@ export type CurrentUser = {
   name: string;
   email: string;
   academyId: string | null;
-  role: "admin" | "coach" | null;
+  role: "admin" | "coach" | null; // in their academy
+  isAdmin: boolean; // runs the whole system: the admin panel
   emailVerified: boolean;
   sports: string[];
+  photo: string | null;
 };
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -76,8 +78,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       email: user.email,
       academyId: m ? String(m.academyId) : null,
       role: (m?.role as CurrentUser["role"]) ?? null,
+      isAdmin: user.role === "admin",
       emailVerified: !!user.emailVerifiedAt,
       sports: user.sports ?? [],
+      photo: user.photo ?? null,
     };
   } catch {
     return null;
@@ -87,6 +91,13 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 export async function requireUser() {
   const u = await getCurrentUser();
   if (!u) redirect("/sign-in");
+  return u;
+}
+
+/** System admin (User.role), not an academy admin. Others get "not found". Call it in every admin page and action. */
+export async function requireAdmin() {
+  const u = await requireUser();
+  if (!u.isAdmin) notFound();
   return u;
 }
 

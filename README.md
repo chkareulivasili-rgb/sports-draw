@@ -25,6 +25,13 @@ Open http://localhost:3000 and create an account with **Create your game**. A co
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: phone and browser alarms. Make a pair with `npx web-push generate-vapid-keys`.
 - `CRON_SECRET`: protects the alarm runner `/api/cron/reminders`
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional): "Continue with Google" on sign-up and sign-in. Create a "Web application" OAuth client in Google Cloud console; add `http://localhost:3000/api/auth/google/callback` and `https://<your-site>/api/auth/google/callback` as redirect URIs.
+- `CLOUDINARY_URL` (optional): photo uploads for profile photos, the academy logo and player photos. Copy the "API environment variable" from Cloudinary console > Settings > API Keys. Without it, `npm run dev` saves photos in `public/dev-photos` on your computer, and the live site hides the upload buttons. Only JPG, PNG and WebP up to 2 MB, saved as WebP, at most 30 uploads per user in 10 minutes. Photos get unguessable public addresses; the shared team page never shows them.
+
+## Admin panel
+
+`/admin` shows statistics for every MongoDB collection, and lets a system admin view, filter, create, edit and delete its records. Everyone else gets "not found".
+
+The first system admin is set in the database: in MongoDB Atlas, open the `users` collection and add the field `role` with the value `admin` (string) to that user. Later ones can be set in the panel (Users > Edit > System role). This is not the academy admin role, which everyone who creates an academy gets.
 
 ## Deploy (Vercel)
 

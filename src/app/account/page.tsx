@@ -3,6 +3,9 @@ import { makeCalLink, saveEmailAlarms, sendTestAlarm } from "@/actions/alarms";
 import { mailOff, origin } from "@/lib/email";
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import Avatar from "@/components/Avatar";
+import PhotoPicker from "@/components/PhotoPicker";
+import { photosOn } from "@/lib/cloudinary";
 import { relDay } from "@/lib/dates";
 import PushToggle from "@/components/AlarmSettings";
 import { ActionForm, SubmitButton } from "@/components/forms";
@@ -29,9 +32,18 @@ export default async function AccountPage() {
       <div className="page-head">
         <div>
           <h1>Settings</h1>
-          <div className="muted">Alarms, your calendar and your sports.</div>
+          <div className="muted">Your photo, alarms, calendar and sports.</div>
         </div>
       </div>
+
+      <section className="card row section-gap" id="photo">
+        <Avatar photo={user.photo} name={user.name} />
+        <div className="grow">
+          <h2 className="flush">{user.name}</h2>
+          <div className="muted small">{photosOn() ? "Your profile photo." : "Photo uploads are not set up yet."}</div>
+        </div>
+        {photosOn() && <PhotoPicker kind="me" has={!!user.photo} of={user.name} />}
+      </section>
 
       <section className="card stack" id="alarms">
         <div>

@@ -8,7 +8,7 @@ export default function NavLinks({
   links, who, signOut,
 }: {
   links: { href: string; label: string }[];
-  who?: string;
+  who?: React.ReactNode;
   signOut?: React.ReactNode;
 }) {
   const path = usePathname();

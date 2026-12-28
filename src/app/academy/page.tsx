@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { addCoach, assignCoach, unassignCoach } from "@/actions/team";
 import { ActionForm, ConfirmButton, SubmitButton } from "@/components/forms";
 import Icon from "@/components/Icon";
+import Avatar from "@/components/Avatar";
+import PhotoPicker from "@/components/PhotoPicker";
+import { photosOn } from "@/lib/cloudinary";
 import { requireStaff } from "@/lib/auth";
 import { Academy, Membership, Team, User } from "@/lib/models";
 
@@ -19,7 +22,13 @@ export default async function AcademyPage() {
 
   return (
     <>
-      <div className="page-head"><div><h1>{academy?.name}</h1><div className="muted">Coaches and who coaches which team</div></div></div>
+      <div className="page-head">
+        <div className="row">
+          <Avatar photo={academy?.photo} name={academy?.name ?? ""} logo />
+          <div><h1>{academy?.name}</h1><div className="muted">Coaches and who coaches which team</div></div>
+        </div>
+        {photosOn() && <PhotoPicker kind="academy" has={!!academy?.photo} of={academy?.name ?? "the academy"} noun="logo" />}
+      </div>
 
       <div className="card table-wrap">
         <h2>Teams and coaches</h2>
@@ -72,7 +81,7 @@ export default async function AcademyPage() {
             <tbody>
               {coaches.map((c) => (
                 <tr key={String(c._id)}>
-                  <td><b>{c.user?.name}</b></td>
+                  <td><span className="row nowrap"><Avatar photo={c.user?.photo} name={c.user?.name ?? ""} sm /> <b>{c.user?.name}</b></span></td>
                   <td className="small">{c.user?.email}</td>
                   <td><span className="pill">{c.role}</span></td>
                 </tr>

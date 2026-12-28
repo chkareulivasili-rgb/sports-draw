@@ -5,6 +5,9 @@ import { gameDays, gameEvent, gamePath, practiceEvent } from "@/lib/events";
 import { createTeam } from "@/actions/team";
 import { SubmitButton } from "@/components/forms";
 import Icon from "@/components/Icon";
+import Avatar from "@/components/Avatar";
+import PhotoPicker from "@/components/PhotoPicker";
+import { photosOn } from "@/lib/cloudinary";
 import { ageOn, sideFor, teamTheme } from "@/lib/age";
 import { requireUser } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
@@ -76,7 +79,7 @@ export default async function Dashboard() {
       <>
         <div className="page-head">
           <div>
-            <div className="crumbs">{academy?.name}</div>
+            <div className="crumbs">{academy?.photo && <Avatar photo={academy.photo} name={academy.name} logo sm />} {academy?.name}</div>
             <h1>{user.role === "admin" ? "All teams" : "My teams"}</h1>
           </div>
         </div>
@@ -158,14 +161,13 @@ export default async function Dashboard() {
             return (
               <section key={String(p._id)} className={`card child-card theme-${side}`}>
                 <div className="child-head">
-                  <span className="avatar" style={{ background: team(p.teamIds[0])?.color }} aria-hidden="true">
-                    {p.firstName[0]}{p.lastName[0]}
-                  </span>
+                  <Avatar photo={p.photo} name={`${p.firstName} ${p.lastName}`} color={team(p.teamIds[0])?.color} />
                   <div className="grow">
                     <h2 className="card-title">{p.firstName} {p.lastName}{isMe && <span className="muted small"> (you)</span>}</h2>
                     <div className="muted small">Age {ageOn(p.birthDate)} · <span className={`tag ${side}`}>{side === "kids" ? "Kids" : "Adults"}</span></div>
                   </div>
                   <div className="row">
+                    {photosOn() && <PhotoPicker kind="player" playerId={String(p._id)} has={!!p.photo} of={p.firstName} />}
                     {p.teamIds.map((tid) => (
                       <Link key={String(tid)} href={`/teams/${tid}`} className="btn secondary sm">{team(tid)?.name}</Link>
                     ))}

@@ -19,6 +19,10 @@ const userSchema = new Schema(
     // Secret for the personal calendar feed (/cal/<token>); new token = old calendar links stop working.
     calToken: { type: String, index: true, sparse: true },
     googleId: String,
+    // System admin: opens /admin with every collection. Not the academy role in Membership.
+    role: { type: String, enum: ["admin"] },
+    photo: String, // Cloudinary public id (lib/cloudinary.ts), like Academy.photo and Player.photo
+    photoUploads: { type: [Date], default: undefined }, // latest upload times, for the limit in actions/photo.ts
   },
   { timestamps: true },
 );
@@ -29,6 +33,7 @@ const academySchema = new Schema(
     slug: { type: String, required: true, unique: true },
     createdBy: { type: ObjectId, ref: "User" },
     pendingCoachEmails: { type: [String], default: [] },
+    photo: String, // logo
   },
   { timestamps: true },
 );
@@ -62,6 +67,7 @@ const playerSchema = new Schema({
   parentEmails: { type: [String], default: [] },
   userId: { type: ObjectId, ref: "User" },
   parentUserIds: { type: [ObjectId], default: [] },
+  photo: String,
 });
 
 const blockSchema = new Schema(

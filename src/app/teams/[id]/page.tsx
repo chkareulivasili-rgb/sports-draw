@@ -6,6 +6,9 @@ import {
 } from "@/actions/team";
 import { ActionForm, ConfirmButton, SubmitButton } from "@/components/forms";
 import Icon, { type IconName } from "@/components/Icon";
+import Avatar from "@/components/Avatar";
+import PhotoPicker from "@/components/PhotoPicker";
+import { photosOn } from "@/lib/cloudinary";
 import { gameEvents, MonthCalendar, WeekGrid, YearView } from "@/components/PlanViews";
 import { sportProfile, type SportProfile } from "@/lib/sports";
 import { getTeamAccess } from "@/lib/access";
@@ -100,7 +103,12 @@ function PlayersTab({ teamId, players }: { teamId: string; players: PlayerDoc[] 
               const name = `${p.firstName} ${p.lastName}`;
               return (
                 <tr key={String(p._id)}>
-                  <td><b>{name}</b></td>
+                  <td>
+                    <div className="row nowrap">
+                      <Avatar photo={p.photo} name={name} sm />
+                      <div><b>{name}</b>{photosOn() && <PhotoPicker kind="player" playerId={String(p._id)} has={!!p.photo} of={name} />}</div>
+                    </div>
+                  </td>
                   <td className="num">{ymd(new Date(p.birthDate))}</td>
                   <td className="num">{ageOn(p.birthDate)} {warn && <span className="warn"><Icon name="alert" size={14} /> {warn}</span>}</td>
                   <td><span className={`tag ${side}`}>{side === "kids" ? "Kids" : "Adults"}</span></td>
